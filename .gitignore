@@ -153,3 +153,4 @@ media
 # <django-project-name>/staticfiles/
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Python,Django
+mtg_crawler/home/__pycache__/models.cpython-311.pyc
