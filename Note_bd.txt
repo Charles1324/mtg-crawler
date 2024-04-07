@@ -1,0 +1,33 @@
+*********** TABLES **************
+
+- CardsInfos
+	- card_id : int, not null
+	- card_name : text, not null
+	- card_cost : int, null
+	- card_color : one to many (CardsColors), null
+	- card_set : foreignkey (CardsSets), null
+	- card_text : text, null
+	- card_power : char(5), null
+	- card_toughness : char(5), null
+	- card_type : text, null
+	- card_artist : text, null
+	- card_collectors_number : char(25), null
+	- card_vendor : foreignkey (Vendors), null
+	- card_vendor_link : text, null
+	- card_available : bool, not null, default False
+	- card_price : float, null
+
+- CardsColors
+	- color_id : int, not null
+	- color_abbreviation : char(1), not null
+	- color_name : char(50), not null
+
+- CardsSets
+	- set_id : int, not null
+	- set_abbreviation : char(15), not null
+	- set_full_name : text, not null
+
+- Vendors
+	- vendor_id : int, not null
+	- vendor_name : text, not null
+	- vendor_web_site : text, not null
