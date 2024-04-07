@@ -3,5 +3,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("", views.home, name='home_page')
+    # For import sets
+    #path("", views.import_sets, name='import_sets'),
+    path("", views.home, name='home_page'),
 ]
