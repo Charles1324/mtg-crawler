@@ -62,17 +62,18 @@ class CardsRarity(models.Model):
 
 class CardsInfos(models.Model):
     card_info_id = models.AutoField(primary_key=True)
-    card_info_name = models.TextField(null=False)
-    card_info_image = models.TextField(null=True)
-    card_info_cost = models.IntegerField(null=True, default=0)
-    card_info_color_fk = models.ForeignKey(CardsColors, on_delete=models.SET_NULL, null=True)
-    card_info_text = models.TextField(null=True)
-    card_info_power = models.CharField(max_length=5, null=True)
-    card_info_toughness = models.CharField(max_length=5, null=True)
-    card_info_type = models.TextField(null=True)
-    card_info_artist = models.TextField(null=True)
-    card_info_rarity = models.ForeignKey(CardsRarity, on_delete=models.SET_NULL, null=True)
-    card_info_collectors_number = models.CharField(max_length=25, null=True)
+    card_info_name = models.TextField()
+    card_info_image = models.TextField(blank=True, null=True)
+    card_info_cost = models.IntegerField(blank=True, null=True)
+    card_info_text = models.TextField(blank=True, null=True)
+    card_info_power = models.CharField(max_length=5, blank=True, null=True)
+    card_info_toughness = models.CharField(max_length=5, blank=True, null=True)
+    card_info_type = models.TextField(blank=True, null=True)
+    card_info_artist = models.TextField(blank=True, null=True)
+    card_info_collectors_number = models.CharField(max_length=25, blank=True, null=True)
+    card_info_color_fk = models.IntegerField(blank=True, null=True)
+    card_info_rarity_fk = models.IntegerField(blank=True, null=True)
+    card_info_set_fk = models.IntegerField(unique=True, blank=True, null=True)
 
     class Meta:
             managed = False
@@ -82,7 +83,6 @@ class Cards(models.Model):
     card_id = models.AutoField(primary_key=True)
     card_fk = models.ForeignKey(CardsInfos, on_delete=models.CASCADE, null=False)
     card_langue_fk = models.ForeignKey(Language, on_delete=models.SET_NULL, null=True)
-    card_info_set_fk = models.ForeignKey(CardsSets, on_delete=models.SET_NULL, null=True)
     card_foil = models.BooleanField(default=False)
     card_vendor_fk = models.ForeignKey(Vendors, on_delete=models.SET_NULL, null=True)
     card_vendor_link = models.TextField(null=True)
