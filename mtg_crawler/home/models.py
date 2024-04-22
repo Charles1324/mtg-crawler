@@ -13,8 +13,8 @@ class CardsColors(models.Model):
 
 class CardsSets(models.Model):
     set_id = models.AutoField(primary_key=True)
-    set_abbreviation = models.CharField(max_length=50, null=False)
-    set_full_name = models.TextField(null=False)
+    set_abbreviation = models.CharField(max_length=50)
+    set_full_name = models.TextField()
 
     class Meta:
         managed = False
@@ -62,9 +62,10 @@ class CardsRarity(models.Model):
 
 class CardsInfos(models.Model):
     card_info_id = models.AutoField(primary_key=True)
+    scryfall_id = models.TextField(blank=True, null=True)
     card_info_name = models.TextField()
     card_info_image = models.TextField(blank=True, null=True)
-    card_info_cost = models.IntegerField(blank=True, null=True)
+    card_info_cost = models.TextField(blank=True, null=True)
     card_info_text = models.TextField(blank=True, null=True)
     card_info_power = models.CharField(max_length=5, blank=True, null=True)
     card_info_toughness = models.CharField(max_length=5, blank=True, null=True)
@@ -73,7 +74,7 @@ class CardsInfos(models.Model):
     card_info_collectors_number = models.CharField(max_length=25, blank=True, null=True)
     card_info_color_fk = models.IntegerField(blank=True, null=True)
     card_info_rarity_fk = models.IntegerField(blank=True, null=True)
-    card_info_set_fk = models.IntegerField(unique=True, blank=True, null=True)
+    card_info_set_fk = models.IntegerField(blank=True, null=True)
 
     class Meta:
             managed = False
