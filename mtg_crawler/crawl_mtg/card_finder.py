@@ -1,4 +1,5 @@
 
+
 def extract_card_name_and_set(card):
     card_fk = 0
     card_title = card["title"]

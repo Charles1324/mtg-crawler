@@ -1,3 +1,12 @@
+import os
+import sys
+import django
+
+# Django Integration
+sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
+os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
+django.setup()
+
 # Scrapy settings for crawl_mtg project
 #
 # For simplicity, this file contains only settings considered important or
@@ -6,13 +15,6 @@
 #     https://docs.scrapy.org/en/latest/topics/settings.html
 #     https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 #     https://docs.scrapy.org/en/latest/topics/spider-middleware.html
-
-# for Chrome driver 
-from shutil import which
-  
-SELENIUM_DRIVER_NAME = 'chrome'
-SELENIUM_DRIVER_EXECUTABLE_PATH = which('chromedriver')
-SELENIUM_DRIVER_ARGUMENTS=['--headless']  
 
 BOT_NAME = "crawl_mtg"
 
@@ -51,15 +53,15 @@ ROBOTSTXT_OBEY = True
 
 # Enable or disable spider middlewares
 # See https://docs.scrapy.org/en/latest/topics/spider-middleware.html
-# SPIDER_MIDDLEWARES = {
+#SPIDER_MIDDLEWARES = {
 #    "crawl_mtg.middlewares.CrawlMtgSpiderMiddleware": 543,
-# }
+#}
 
 # Enable or disable downloader middlewares
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
-DOWNLOADER_MIDDLEWARES = {
-   'scrapy_selenium.SeleniumMiddleware': 800,
-}
+#DOWNLOADER_MIDDLEWARES = {
+#    "crawl_mtg.middlewares.CrawlMtgDownloaderMiddleware": 543,
+#}
 
 # Enable or disable extensions
 # See https://docs.scrapy.org/en/latest/topics/extensions.html
@@ -69,9 +71,9 @@ DOWNLOADER_MIDDLEWARES = {
 
 # Configure item pipelines
 # See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
-#ITEM_PIPELINES = {
-#    "crawl_mtg.pipelines.CrawlMtgPipeline": 300,
-#}
+ITEM_PIPELINES = {
+   "crawl_mtg.pipelines.CrawlMtgPipeline": 300,
+}
 
 # Enable and configure the AutoThrottle extension (disabled by default)
 # See https://docs.scrapy.org/en/latest/topics/autothrottle.html
