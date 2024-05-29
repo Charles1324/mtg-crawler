@@ -1,9 +1,7 @@
 import scrapy
 import json
-import asgiref
 
 from ..card_finder import extract_card_name_and_set
-from crawl_mtg.items import CrawlMtgItem
 from home.models import CardsInfos
 from asgiref.sync import sync_to_async
 
@@ -17,11 +15,9 @@ class ShopifySpider(scrapy.Spider):
 
     async def parse(self, response):
         cards = json.loads(response.text)['products']
-        test = CrawlMtgItem()
+
         test2 = await self.get_cards_infos_async()
-
         num = 0
-
         for t in test2:
             print("*"*100)
             print(t.card_info_name)
