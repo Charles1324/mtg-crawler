@@ -25,8 +25,6 @@ def extract_card_name_and_set(card):
 
     try:
         set_fk = get_object_or_404(CardsSetsItem.django_model, set_full_name=card_set_full_name.lower())
-        print(f"{card_name} ICI")
-        print(set_fk.set_id)
         card_fk = CardsInfosItem.django_model.objects.filter(card_info_name=card_name, card_info_set_fk=set_fk.set_id).first()
         return card_fk
     except Exception as ex:

@@ -3,7 +3,7 @@ from crawl_mtg.items import CardsConditionsItem, LanguageItem
 
 def card_condition(card_title):
     is_foil = False
-    condition = card_title
+    condition = card_title.replace("-", " ").strip()
     card_condition_fk = get_object_or_404(CardsConditionsItem.django_model, condition_abbreviation="NM")
     card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="EN")
 

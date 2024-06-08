@@ -1,5 +1,6 @@
 from .shopify_spider import ShopifySpider
 
+
 class LaCrypteSpider(ShopifySpider):
     name = "la_crypte_spider"
     page = 1
