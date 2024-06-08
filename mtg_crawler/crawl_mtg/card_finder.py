@@ -1,10 +1,13 @@
+from django.shortcuts import get_object_or_404
+from crawl_mtg.items import CardsSetsItem, CardsInfosItem
 
 
 def extract_card_name_and_set(card):
-    card_fk = 0
+    card_fk = CardsInfosItem.django_model
     card_title = card["title"]
     card_name = ""
     card_set_full_name = ""
+    to_remove = ""
     
     # Trouver le nom de l'ensemble entre '[' et ']'
     start_index = card_title.find("[") + 1
@@ -14,20 +17,56 @@ def extract_card_name_and_set(card):
     # Trouver le nom de la carte en supprimant le nom de l'ensemble du titre de la carte
     card_name = card_title.replace(f"[{card_set_full_name}]", "").strip()
 
-    print(card_set_full_name)
-    print(card_name)
-    return card_fk
+    if card_title.find("(") and card_title.find(")"):
+        start_index = card_title.find("(") + 1
+        end_index = card_title.find(")")
+        to_remove = card_title[start_index:end_index]
+        card_name = card_name.replace(f"({to_remove})", "").strip()
+
+    try:
+        set_fk = get_object_or_404(CardsSetsItem.django_model, set_full_name=card_set_full_name.lower())
+        print(f"{card_name} ICI")
+        print(set_fk.set_id)
+        card_fk = CardsInfosItem.django_model.objects.filter(card_info_name=card_name, card_info_set_fk=set_fk.set_id).first()
+        return card_fk
+    except Exception as ex:
+        print("*"*100)
+        print(ex)
+        print("*"*100)
+
+    return None
 
 card_test = {
-      "id": 7807525683394,
-      "title": "Ecstatic Electromancer [Ravnica: Clue Edition]",
-      "handle": "ecstatic-electromancer-ravnica-clue-edition",
-      "body_html": "<table class=\"singles-description-table\" xmlns=\"http://www.w3.org/1999/html\">\n<tbody>\n      <tr>\n          <td>Set:</td>\n          <td>Ravnica: Clue Edition</td>\n      </tr>\n      <tr>\n          <td>Type:</td>\n          <td>Creature — Goblin Wizard</td>\n      </tr>\n      <tr>\n          <td>Rarity:</td>\n          <td>Uncommon</td>\n      </tr>\n      <tr>\n          <td>Cost:</td>\n          <td>{1}{U/R}{U/R}</td>\n      </tr>\n</tbody>\n</table>\n<div class=\"single-description-div\">\n        <div class=\"oracle-text\">\n            Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)<br>Whenever Ecstatic Electromancer enters the battlefield or attacks, you may discard a card. If you do, draw a card.\n        </div>\n        <div class=\"flavor-text\">\n            Her theories are grounded. Her experiments are not.\n        </div>\n<table class=\"singles-reverse-description-table\">\n<tbody>\n</tbody>\n</table>\n<div class=\"single-description-div\">\n</div>\n<div class=\"catalogMetaData\" style=\"visibility: hidden;\" data-cardtype=\"mtg\" data-cardid=\"58238\" data-tcgid=\"534564\" data-lastupdated=\"2024-03-06T21:10:23.015Z\">\n</div>\n</div>\n",
-      "published_at": "2024-01-27T17:59:40-05:00",
-      "created_at": "2024-01-27T17:59:41-05:00",
-      "updated_at": "2024-05-05T11:25:47-04:00",
-      "vendor": "Magic: The Gathering",
-      "product_type": "MTG Single",
+        "id": 7807525683394,
+        "title": "Angelic Aberration [Modern Horizons 3 Commander]",
+        "handle": "ecstatic-electromancer-ravnica-clue-edition",
+        "body_html": "<table class=\"singles-description-table\" xmlns=\"http://www.w3.org/1999/html\">\n<tbody>\n      <tr>\n          <td>Set:</td>\n          <td>Ravnica: Clue Edition</td>\n      </tr>\n      <tr>\n          <td>Type:</td>\n          <td>Creature — Goblin Wizard</td>\n      </tr>\n      <tr>\n          <td>Rarity:</td>\n          <td>Uncommon</td>\n      </tr>\n      <tr>\n          <td>Cost:</td>\n          <td>{1}{U/R}{U/R}</td>\n      </tr>\n</tbody>\n</table>\n<div class=\"single-description-div\">\n        <div class=\"oracle-text\">\n            Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)<br>Whenever Ecstatic Electromancer enters the battlefield or attacks, you may discard a card. If you do, draw a card.\n        </div>\n        <div class=\"flavor-text\">\n            Her theories are grounded. Her experiments are not.\n        </div>\n<table class=\"singles-reverse-description-table\">\n<tbody>\n</tbody>\n</table>\n<div class=\"single-description-div\">\n</div>\n<div class=\"catalogMetaData\" style=\"visibility: hidden;\" data-cardtype=\"mtg\" data-cardid=\"58238\" data-tcgid=\"534564\" data-lastupdated=\"2024-03-06T21:10:23.015Z\">\n</div>\n</div>\n",
+        "published_at": "2024-01-27T17:59:40-05:00",
+        "created_at": "2024-01-27T17:59:41-05:00",
+        "updated_at": "2024-05-05T11:25:47-04:00",
+        "vendor": "Magic: The Gathering",
+        "product_type": "MTG Single",
+        "variants": [
+            {
+                "id": 44575633506498,
+                "title": "Near Mint",
+                "option1": "Near Mint",
+                "option2": None,
+                "option3": None,
+                "sku": "MH3-366-EN-NF-1",
+                "requires_shipping": True,
+                "taxable": True,
+                "featured_image": None,
+                "available": False,
+                "price": "38.90",
+                "grams": 2,
+                "compare_at_price": None,
+                "position": 1,
+                "product_id": 7955443876034,
+                "created_at": "2024-05-31T10:34:10-04:00",
+                "updated_at": "2024-05-31T10:43:57-04:00"
+            },
+        ]
 }
 
 

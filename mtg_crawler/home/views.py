@@ -1,3 +1,4 @@
+import datetime
 import json
 from django.shortcuts import render
 from django.db import transaction
@@ -215,9 +216,51 @@ def import_cards_info(request):
     return render(request, "home/index.html")
 
 
+def import_new_cards_info(request):
+    with open("../../default-cards.json", 'r', encoding='utf-8') as f:
+        all_cards = json.load(f)
+
+    card_to_add = []
+    count = 0
+
+    number_assert_total = int(len(all_cards) / 2000)
+    number_assert = 0
+
+    today = datetime.datetime.now()
+    ym = f"{today.year}-06"
+    print(ym)
+
+    for card in all_cards:
+        sf_id = card["id"]
+        card_name = card['name']
+        collect_number = card.get('collector_number', '000')
+        layout_models = card['layout']
+
+        if ym in card["released_at"] and layout_models != "art_series" and layout_models != "vanguard":
+            print("Ici")
+            card_to_add.append(create_card_model(card, layout_models))
+
+            count+=1
+
+        if count == 2000:
+            with transaction.atomic():
+                CardsInfos.objects.bulk_create(card_to_add)
+
+            card_to_add = []
+            count = 0
+            number_assert+=1
+            print(f"Range have been add in the Bd :: ({number_assert}/{number_assert_total})")
+
+    if len(card_to_add) > 0:
+        with transaction.atomic():
+            CardsInfos.objects.bulk_create(card_to_add)
+
+        print(f"Range have been add in the Bd (FINISH FUCK YEAH!!!!) :: ({number_assert}/{number_assert_total})")
+
+    return render(request, "home/index.html")
+
+
 def import_sets(request):
-
-
     response = requests.get("https://api.scryfall.com/sets/")
 
     if response.status_code == 200:
@@ -225,11 +268,11 @@ def import_sets(request):
     
         # Traiter les données récupérées
         for element in data["data"]:
-            if not CardsSets.objects.filter(set_abbreviation=element["code"], set_full_name=element["name"]):
-                print(element["name"])
+            if not CardsSets.objects.filter(set_abbreviation=element["code"].lower(), set_full_name=element["name"].lower()):
+                print(element["name"].lower())
                 cards_sets = CardsSets(
-                    set_full_name = element["name"],
-                    set_abbreviation = element["code"]
+                    set_full_name = element["name"].lower(),
+                    set_abbreviation = element["code"].lower()
                 )
                 cards_sets.save()
     

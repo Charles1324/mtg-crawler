@@ -4,8 +4,23 @@
 # https://docs.scrapy.org/en/latest/topics/items.html
 
 from scrapy_djangoitem import DjangoItem
-from home.models import CardsInfos
+from home.models import CardsInfos, Cards, CardsSets, Vendors, Language, CardsConditions
 
 
-class CrawlMtgItem(DjangoItem):
+class CardsInfosItem(DjangoItem):
     django_model = CardsInfos
+
+class VendorsItem(DjangoItem):
+    django_model = Vendors
+
+class CardsItem(DjangoItem):
+    django_model = Cards
+
+class CardsSetsItem(DjangoItem):
+    django_model = CardsSets
+
+class LanguageItem(DjangoItem):
+    django_model = Language
+
+class CardsConditionsItem(DjangoItem):
+    django_model = CardsConditions
