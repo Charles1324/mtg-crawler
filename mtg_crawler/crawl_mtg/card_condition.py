@@ -11,9 +11,34 @@ def card_condition(card_title):
         is_foil = True
         condition = condition.replace("Foil", "").strip()
 
+
     if "French" in card_title:
         card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="FR")
         condition = condition.replace("French", "").strip()
+
+
+    all_condition = [
+        "Near Mint",
+        "Lightly Played",
+        "Moderately Played",
+        "Heavily Played",
+        "Damaged",
+    ]
+
+    match condition:
+        case "Slightly Played":
+            condition = all_condition[1]
+        case "Mint / Near Mint":
+            condition = all_condition[0]
+        case "Light Play":
+            condition = all_condition[1]
+        case "Moderate Play":
+            condition = all_condition[2]
+        case "Heavy Play":
+            condition = all_condition[3]
+        case "Damage":
+            condition = all_condition[4]
+
 
     card_condition_fk = get_object_or_404(CardsConditionsItem.django_model, condition=condition)
 
