@@ -1,4 +1,7 @@
-from scrapy.crawler import CrawlerProcess
+from twisted.internet import reactor, defer
+from scrapy.crawler import CrawlerRunner
+from scrapy.utils.log import configure_logging
+from scrapy.utils.project import get_project_settings
 
 
 # Shopify spider
@@ -17,26 +20,28 @@ from spiders.silver_goblin_spider import SilverGoblinSpider
 # Wordpress spider
 
 
-process = CrawlerProcess({
-'FEED_FORMAT': 'json',
-'FEED_URI': 'datae.json'
-})
+settings = get_project_settings()
+configure_logging(settings)
+runner = CrawlerRunner(settings)
 
 
 # Shopify spider
-process.crawl(LaCrypteSpider)
-process.crawl(AbyssGameStoreSpider)
-process.crawl(BoutiqueAwesomeSpider)
-process.crawl(CardCasterSpider)
-process.crawl(CartesLeoSpider)
-process.crawl(EtbSpider)
-process.crawl(KingdomOfTheTitansSpider)
-process.crawl(LeChevalierSpider)
-process.crawl(LeCoinDuJeuSpider)
-process.crawl(MultizoneSpider)
-process.crawl(SilverGoblinSpider)
+def crawl():
+    yield runner.crawl(LaCrypteSpider)
+    yield runner.crawl(AbyssGameStoreSpider)
+    yield runner.crawl(BoutiqueAwesomeSpider)
+    yield runner.crawl(CardCasterSpider)
+    yield runner.crawl(CartesLeoSpider)
+    yield runner.crawl(EtbSpider)
+    yield runner.crawl(KingdomOfTheTitansSpider)
+    yield runner.crawl(LeChevalierSpider)
+    yield runner.crawl(LeCoinDuJeuSpider)
+    yield runner.crawl(MultizoneSpider)
+    yield runner.crawl(SilverGoblinSpider)
+    reactor.stop()
 
 # Wordpress spider
 
 
-process.start()
+crawl()
+reactor.run()

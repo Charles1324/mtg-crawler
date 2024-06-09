@@ -72,24 +72,24 @@ class CardsInfos(models.Model):
     card_info_type = models.TextField(blank=True, null=True)
     card_info_artist = models.TextField(blank=True, null=True)
     card_info_collectors_number = models.CharField(max_length=25, blank=True, null=True)
-    card_info_color_fk = models.IntegerField(blank=True, null=True)
-    card_info_rarity_fk = models.IntegerField(blank=True, null=True)
-    card_info_set_fk = models.IntegerField(blank=True, null=True)
+    card_info_color_fk = models.ForeignKey(CardsColors, models.DO_NOTHING, db_column='card_info_color_fk', blank=True, null=True)
+    card_info_rarity_fk = models.ForeignKey('CardsRarity', models.DO_NOTHING, db_column='card_info_rarity_fk', blank=True, null=True)
+    card_info_set_fk = models.ForeignKey('CardsSets', models.DO_NOTHING, db_column='card_info_set_fk', blank=True, null=True)
 
     class Meta:
-            managed = False
-            db_table = 'cards_infos'
+        managed = False
+        db_table = 'cards_infos'
 
 class Cards(models.Model):
     card_id = models.AutoField(primary_key=True)
-    card_fk = models.ForeignKey(CardsInfos, on_delete=models.CASCADE, null=False)
-    card_langue_fk = models.ForeignKey(Language, on_delete=models.SET_NULL, null=True)
-    card_foil = models.BooleanField(default=False)
-    card_vendor_fk = models.ForeignKey(Vendors, on_delete=models.SET_NULL, null=True)
-    card_vendor_link = models.TextField(null=True)
-    card_available = models.BooleanField(default=False)
-    card_price = models.FloatField(null=True)
-    card_condition_fk = models.ForeignKey(CardsConditions, null=True, on_delete=models.SET_NULL)
+    card_foil = models.IntegerField()
+    card_vendor_link = models.TextField(blank=True, null=True)
+    card_available = models.IntegerField()
+    card_price = models.FloatField(blank=True, null=True)
+    card_condition_fk = models.ForeignKey('CardsConditions', models.DO_NOTHING, db_column='card_condition_fk', blank=True, null=True)
+    card_fk = models.ForeignKey('CardsInfos', models.DO_NOTHING, db_column='card_fk')
+    card_langue_fk = models.ForeignKey('Language', models.DO_NOTHING, db_column='card_langue_fk', blank=True, null=True)
+    card_vendor_fk = models.ForeignKey('Vendors', models.DO_NOTHING, db_column='card_vendor_fk', blank=True, null=True)
 
     class Meta:
         managed = False

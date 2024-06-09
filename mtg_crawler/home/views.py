@@ -2,6 +2,8 @@ import datetime
 import json
 from django.shortcuts import render
 from django.db import transaction
+from django.core.paginator import Paginator
+from django.db.models import Min
 import requests
 from .models import *
 
@@ -170,9 +172,108 @@ def error(card, ex):
     print(f"Exeption is :: {ex}")
     
 
-# Create your views here.
+# def home(request):
+#     cards_db = Cards.objects.all()
+
+#     all_cards = []
+
+#     for card_db in cards_db:
+#         cards_vendor = Cards.objects.all().filter(card_fk=card_db.card_fk, card_vendor_fk=card_db.card_vendor_fk, card_available=1)
+#         card = Cards.objects.filter(card_fk=card_db.card_fk, card_vendor_fk=card_db.card_vendor_fk, card_available=1).first()
+#         if card is None:
+#             card = Cards.objects.filter(card_fk=card_db.card_fk, card_vendor_fk=card_db.card_vendor_fk).first()
+#         card_info = CardsInfos.objects.get(card_info_id=card.card_fk)
+#         card_condition = CardsConditions.objects.get(condition_id=card.card_condition_fk)
+#         all_cards.append({"vendors" : cards_vendor, "card_price" : f"{card.card_price:.2f}", "card_name" : card_info.card_info_name, "card_condition" : card_condition.condition, "card_image" : card_info.card_info_image})
+
+#     paginator = Paginator(all_cards, 24)
+
+#     page_number = request.GET.get("page")
+#     page_obj = paginator.get_page(page_number)
+
+#     data = {"page_obj" : page_obj}
+#     return render(request, "home/index.html", data)
+
+# def home(request):
+#     # Limite de pagination par page
+#     page_size = 120
+#     page_number = request.GET.get("page", 1)
+
+#     # Utilisation de Paginator pour paginer les objets Cards directement depuis la base de données
+#     cards_db = Cards.objects.select_related('card_fk', 'card_condition_fk', 'card_vendor_fk').order_by('card_fk')
+
+#     paginator = Paginator(cards_db, page_size)
+#     page_obj = paginator.get_page(page_number)
+
+#     unique_cards = {}
+
+    
+
+#     # Parcours des cartes pour les regrouper par leur identifiant unique
+#     for card_db in page_obj.object_list:
+#         card_key = card_db.card_fk
+        
+#         # Si la carte n'existe pas encore dans le dictionnaire, l'ajouter
+#         if card_key not in unique_cards:
+#             unique_cards[card_key] = {
+#                 "card_info_name": card_db.card_fk.card_info_name,
+#                 "card_condition": card_db.card_condition_fk.condition,
+#                 "card_price": card_db.card_price,
+#                 "card_image": card_db.card_fk.card_info_image,
+#                 "vendors": [],
+#             }
+
+#             # Ajouter le vendeur à la liste des vendeurs pour cette carte
+#             unique_cards[card_key]["vendors"].append({
+#                 "vendor_name": card_db.card_vendor_fk.vendor_name,
+#                 "available": card_db.card_available
+#             })
+
+#     # Convertir le dictionnaire en une liste de cartes uniques
+#     all_cards = list(unique_cards.values())
+
+#     # Mise à jour de page_obj pour utiliser les cartes uniques
+#     page_obj = Paginator(all_cards, page_size).get_page(page_number)
+
+#     data = {"page_obj": page_obj}
+#     return render(request, "home/index.html", data)
+
+
 def home(request):
-    return render(request, "home/index.html")
+    # Limite de pagination par page
+    page_size = 24
+    page_number = request.GET.get("page")
+
+    # Annoter et grouper par card_fk pour obtenir des cartes uniques
+    unique_cards_db = (Cards.objects
+                       .select_related('card_fk', 'card_condition_fk', 'card_vendor_fk')
+                       .values('card_fk')
+                       .annotate(min_id=Min('card_id'))
+                       .order_by('card_fk'))
+
+    # Extraire les IDs uniques
+    unique_card_ids = [item['min_id'] for item in unique_cards_db]
+
+    print(f"Nombre de cartes uniques : {len(unique_card_ids)}")
+
+    # Récupérer les cartes uniques en utilisant les IDs extraits
+    cards_db = Cards.objects.filter(card_id__in=unique_card_ids).select_related('card_fk', 'card_condition_fk', 'card_vendor_fk')
+
+    # Paginer les résultats triés
+    paginator = Paginator(cards_db, page_size)
+    page_obj = paginator.get_page(page_number)
+
+    print({
+        "number": page_obj.number,
+        "num_pages": page_obj.paginator.num_pages,
+        "has_previous": page_obj.has_previous(),
+        "previous_page_number": page_obj.previous_page_number() if page_obj.has_previous() else None,
+        "has_next": page_obj.has_next(),
+        "next_page_number": page_obj.next_page_number() if page_obj.has_next() else None,
+    })
+
+    data = {"page_obj": page_obj}
+    return render(request, "home/index.html", data)
 
 
 def import_cards_info(request):
@@ -264,10 +365,10 @@ def import_sets(request):
     response = requests.get("https://api.scryfall.com/sets/")
 
     if response.status_code == 200:
-        data = response.json()
+        datas = response.json()
     
         # Traiter les données récupérées
-        for element in data["data"]:
+        for element in datas["data"]:
             if not CardsSets.objects.filter(set_abbreviation=element["code"].lower(), set_full_name=element["name"].lower()):
                 print(element["name"].lower())
                 cards_sets = CardsSets(

@@ -3,12 +3,11 @@ import json
 
 from asgiref.sync import sync_to_async
 from django.shortcuts import get_object_or_404
-from django.db import transaction
 
 from ..card_condition import card_condition
 from ..card_finder import extract_card_name_and_set
 
-from crawl_mtg.items import VendorsItem, CardsItem
+from crawl_mtg.items import VendorsItem
 
 
 class ShopifySpider(scrapy.Spider):

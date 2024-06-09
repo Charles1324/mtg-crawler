@@ -1,17 +1,78 @@
 {% extends "home/base.html" %}
 
 {% block content %}
-    Allo
-    <div data-v-cb201af8="" data-v-2cb016d2="" class="hawk-results__item">
-        <div data-v-cb201af8="" class="hawk-results__item-image">
-            <div data-v-a7a0434a="" data-v-cb201af8="" class="hawk-results__item-placeholder" style="height: 135px;">
-                <!---->
-            </div>
-        </div>
-        <div data-v-cb201af8="" class="hawk-results__item-name">
-            <div data-v-cb201af8="" class="hawk-results__item-name-placeholder">
+    <!-- Section-->
+    <section class="py-5">
+        <div class="container px-4 px-lg-5 mt-5">
+            <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-3 row-cols-xl-4 justify-content-center">
+                {% for card in page_obj.object_list %}
+                    <div class="col mb-5">
+                        <div class="card h-100">
+                            <!-- Sale badge-->
+                            <div class="badge bg-success text-white position-absolute" style="top: 0.5rem; right: 2.25rem;">In Stock</div>
+                            <!-- Sale badge-->
+                            <div class="badge bg-success text-white position-absolute" style="top: 0.5rem; right: 0.5rem;" title="Vendors with this card in stock">3</div>
+                            <!-- Product image-->
+                            <img class="card-img-top" src="{{ card.card_fk.card_info_image }}" alt="{{ card.card_fk.card_info_name }}" />
+                            <!-- Product details-->
+                            <div class="card-body p-4">
+                                <div class="text-center">
+                                    <!-- Product name-->
+                                    <a href="{{ card.card_vendor_link }}" target="_blank">
+                                        <h5 class="fw-bolder">{{ card.card_fk.card_info_name }}</h5>
+                                    </a>
+                                    <!-- Product price-->
+                                    {{ card.card_price|floatformat:2 }}$
+                                </div>
+                            </div>
+                            <!-- Product actions-->
+                            <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                                <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="#">View card</a></div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                <!-- <div class="col mb-5">
+                    <div class="card h-100"> -->
+                        <!-- Sale badge-->
+                        <!-- <div class="badge bg-danger text-white position-absolute" style="top: 0.5rem; right: 0.5rem;">Out of Stock</div> -->
+                        <!-- Product image-->
+                        <!-- <img class="card-img-top" src="https://dummyimage.com/450x300/dee2e6/6c757d.jpg" alt="..." /> -->
+                        <!-- Product details-->
+                        <!-- <div class="card-body p-4">
+                            <div class="text-center"> -->
+                                <!-- Product name-->
+                                <!-- <h5 class="fw-bolder">Sale Item</h5> -->
+                                <!-- Product price-->
+                                <!-- 25.00$
+                            </div>
+                        </div> -->
+                        <!-- Product actions-->
+                        <!-- <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                            <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="#">View card</a></div>
+                        </div>
+                    </div>
+                </div> -->
 
+                <div class="pagination">
+                    <span class="step-links">
+                        {% if page_obj.has_previous %}
+                            <a href="?page=1">&laquo; first</a>
+                            <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+                        {% endif %}
+                
+                        <span class="current">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                        </span>
+                
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}">next</a>
+                            <a href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+                        {% endif %}
+                    </span>
+                </div>
+                
             </div>
         </div>
-    </div>
+    </section>
 {% endblock%}
