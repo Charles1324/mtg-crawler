@@ -8,6 +8,8 @@ def extract_card_name_and_set(card):
     card_name = ""
     card_set_full_name = ""
     to_remove = ""
+
+    collector_number = card["variants"][0]["sku"].split("-")[1]
     
     # Trouver le nom de l'ensemble entre '[' et ']'
     start_index = card_title.find("[") + 1
@@ -25,7 +27,7 @@ def extract_card_name_and_set(card):
 
     try:
         set_fk = get_object_or_404(CardsSetsItem.django_model, set_full_name=card_set_full_name.lower())
-        card_fk = CardsInfosItem.django_model.objects.filter(card_info_name=card_name, card_info_set_fk=set_fk.set_id).first()
+        card_fk = CardsInfosItem.django_model.objects.filter(card_info_name=card_name, card_info_set_fk=set_fk.set_id, card_info_collectors_number=collector_number).first()
         return card_fk
     except Exception as ex:
         print("*"*100)

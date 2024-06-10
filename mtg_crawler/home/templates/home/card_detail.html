@@ -1,0 +1,49 @@
+{% extends "home/base.html" %}
+
+{% block content %}
+    <!-- Product section-->
+    <section class="py-5">
+        <div class="container px-4 px-lg-5 my-5">
+            <div class="row gx-4 gx-lg-5 align-items-center">
+                <div class="col-md-6"><img class="card-img-top mb-5 mb-md-0" src="{{ card.card_fk.card_info_image }}" alt="..." /></div>
+                <div class="col-md-6">
+                    <div class="small mb-1">{% if is_available %}In Stock{% else %}Out of Stock{% endif %}</div>
+                    <h1 class="display-5 fw-bolder">{{ card.card_fk.card_info_name }}</h1>
+                    <div class="fs-5 mb-4">
+                        <span>{{ price_to_show|floatformat:2 }}$</span><span class="ms-2" style="font-size: 1rem;">{{ condition_to_show }}</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <h5 class=" mb-1">{{ card.card_fk.card_info_type }}</h5><span class="ms-3" style="font-size: 1rem;">Set : {{ set_to_show }}</span>
+                    </div>
+                    <span class="" style="font-size: 1rem;">Rarity : {{ rarity_to_show }}</span>
+                    <p class="lead">{{ card.card_fk.card_info_text }}</p>
+                    
+                    <span class="" style="font-size: 0.85rem;">Please note that the price and availability of a card are not always accurate.</span>
+
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                            <th scope="col">Vendor</th>
+                            <th scope="col">In Stock</th>
+                            <th scope="col">Best condition in stock</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Link</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vendor in vendor_table %}
+                                <tr>
+                                <th scope="row">{{ vendor.vendor }}</th>
+                                <th scope="row">{% if vendor.is_available %}<i class="bi bi-check-lg text-success" title="In Stock"></i>{% else %}<i class="bi bi-x-lg text-danger" title="Out of Stock"></i>{% endif %}</th>
+                                <th scope="row">{% if vendor.is_available %}{{ vendor.condition }}{% else %}N/A{% endif %}</th>
+                                <th scope="row">{{ vendor.price|floatformat:2 }} $</th>
+                                <th scope="row"><a class="btn btn-outline-dark mt-auto" href="{{ vendor.vendor_link }}" target="_blank">Go</a></th>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock%}

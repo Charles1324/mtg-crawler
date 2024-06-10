@@ -172,77 +172,11 @@ def error(card, ex):
     print(f"Exeption is :: {ex}")
     
 
-# def home(request):
-#     cards_db = Cards.objects.all()
-
-#     all_cards = []
-
-#     for card_db in cards_db:
-#         cards_vendor = Cards.objects.all().filter(card_fk=card_db.card_fk, card_vendor_fk=card_db.card_vendor_fk, card_available=1)
-#         card = Cards.objects.filter(card_fk=card_db.card_fk, card_vendor_fk=card_db.card_vendor_fk, card_available=1).first()
-#         if card is None:
-#             card = Cards.objects.filter(card_fk=card_db.card_fk, card_vendor_fk=card_db.card_vendor_fk).first()
-#         card_info = CardsInfos.objects.get(card_info_id=card.card_fk)
-#         card_condition = CardsConditions.objects.get(condition_id=card.card_condition_fk)
-#         all_cards.append({"vendors" : cards_vendor, "card_price" : f"{card.card_price:.2f}", "card_name" : card_info.card_info_name, "card_condition" : card_condition.condition, "card_image" : card_info.card_info_image})
-
-#     paginator = Paginator(all_cards, 24)
-
-#     page_number = request.GET.get("page")
-#     page_obj = paginator.get_page(page_number)
-
-#     data = {"page_obj" : page_obj}
-#     return render(request, "home/index.html", data)
-
-# def home(request):
-#     # Limite de pagination par page
-#     page_size = 120
-#     page_number = request.GET.get("page", 1)
-
-#     # Utilisation de Paginator pour paginer les objets Cards directement depuis la base de données
-#     cards_db = Cards.objects.select_related('card_fk', 'card_condition_fk', 'card_vendor_fk').order_by('card_fk')
-
-#     paginator = Paginator(cards_db, page_size)
-#     page_obj = paginator.get_page(page_number)
-
-#     unique_cards = {}
-
-    
-
-#     # Parcours des cartes pour les regrouper par leur identifiant unique
-#     for card_db in page_obj.object_list:
-#         card_key = card_db.card_fk
-        
-#         # Si la carte n'existe pas encore dans le dictionnaire, l'ajouter
-#         if card_key not in unique_cards:
-#             unique_cards[card_key] = {
-#                 "card_info_name": card_db.card_fk.card_info_name,
-#                 "card_condition": card_db.card_condition_fk.condition,
-#                 "card_price": card_db.card_price,
-#                 "card_image": card_db.card_fk.card_info_image,
-#                 "vendors": [],
-#             }
-
-#             # Ajouter le vendeur à la liste des vendeurs pour cette carte
-#             unique_cards[card_key]["vendors"].append({
-#                 "vendor_name": card_db.card_vendor_fk.vendor_name,
-#                 "available": card_db.card_available
-#             })
-
-#     # Convertir le dictionnaire en une liste de cartes uniques
-#     all_cards = list(unique_cards.values())
-
-#     # Mise à jour de page_obj pour utiliser les cartes uniques
-#     page_obj = Paginator(all_cards, page_size).get_page(page_number)
-
-#     data = {"page_obj": page_obj}
-#     return render(request, "home/index.html", data)
-
 
 def home(request):
     # Limite de pagination par page
     page_size = 24
-    page_number = request.GET.get("page")
+    page_number = request.GET.get("page", 1)
 
     # Annoter et grouper par card_fk pour obtenir des cartes uniques
     unique_cards_db = (Cards.objects
@@ -254,26 +188,107 @@ def home(request):
     # Extraire les IDs uniques
     unique_card_ids = [item['min_id'] for item in unique_cards_db]
 
-    print(f"Nombre de cartes uniques : {len(unique_card_ids)}")
-
-    # Récupérer les cartes uniques en utilisant les IDs extraits
-    cards_db = Cards.objects.filter(card_id__in=unique_card_ids).select_related('card_fk', 'card_condition_fk', 'card_vendor_fk')
-
-    # Paginer les résultats triés
-    paginator = Paginator(cards_db, page_size)
+    # Paginer les IDs uniques
+    paginator = Paginator(unique_card_ids, page_size)
     page_obj = paginator.get_page(page_number)
 
-    print({
-        "number": page_obj.number,
-        "num_pages": page_obj.paginator.num_pages,
-        "has_previous": page_obj.has_previous(),
-        "previous_page_number": page_obj.previous_page_number() if page_obj.has_previous() else None,
-        "has_next": page_obj.has_next(),
-        "next_page_number": page_obj.next_page_number() if page_obj.has_next() else None,
-    })
+    # Récupérer les cartes uniques pour la page courante
+    cards_db = Cards.objects.filter(card_id__in=page_obj.object_list).select_related('card_fk', 'card_condition_fk', 'card_vendor_fk')
 
-    data = {"page_obj": page_obj}
+    # Dictionnaire pour stocker les cartes uniques avec leurs vendeurs et leur disponibilité
+    unique_cards = {}
+
+    # Parcours des cartes pour les regrouper par leur identifiant unique
+    for card_db in cards_db:
+        card_key = card_db.card_fk
+
+        # Si la carte n'existe pas encore dans le dictionnaire, l'ajouter
+        if card_key not in unique_cards:
+            unique_cards[card_key] = {
+                "card_id": card_db.card_id,
+                "card_info_name": card_db.card_fk.card_info_name,
+                "card_condition": card_db.card_condition_fk.condition,
+                "card_price": card_db.card_price,
+                "card_vendor_link": card_db.card_vendor_link,
+                "card_image": card_db.card_fk.card_info_image,
+                "vendors": [],
+                "is_available": card_db.card_available  # Ajout du champ de disponibilité
+            }
+
+        # Vérifier la disponibilité et ajouter le vendeur
+        card_availability = Cards.objects.filter(card_fk=card_db.card_fk, card_available=True).first()
+        if card_availability:
+            unique_cards[card_key]["is_available"] = True
+
+        unique_cards[card_key]["vendors"].append({
+            "vendor_name": card_db.card_vendor_fk.vendor_name,
+            "card_available": card_db.card_available
+        })
+
+        
+
+    # Convertir le dictionnaire en une liste de cartes uniques
+    all_cards = list(unique_cards.values())
+
+    data = {
+        "page_obj": page_obj,
+        "all_cards": all_cards,
+    }
     return render(request, "home/index.html", data)
+
+ 
+def card_detail(request, card_id):
+    card = Cards.objects.get(card_id=card_id)
+    all_same_cards = Cards.objects.filter(card_fk=card.card_fk)
+    is_available = False
+
+    price_to_show = 0
+    condition_to_show = ""
+    set_to_show = card.card_fk.card_info_set_fk.set_full_name
+    rarity_to_show = card.card_fk.card_info_rarity_fk.rarity
+    vendors = {}
+
+
+    for info in all_same_cards:
+        if info.card_available and not is_available:
+            is_available = True
+            price_to_show = info.card_price
+            condition_to_show = info.card_condition_fk.condition
+
+        if info.card_vendor_fk.vendor_name not in vendors:
+            vendors[info.card_vendor_fk.vendor_name] = []
+
+        vendors[info.card_vendor_fk.vendor_name].append({"condition" : info.card_condition_fk.condition, "price" : info.card_price, "is_available" : info.card_available, "vendor_link" : info.card_vendor_link})
+
+
+    vendor_table = []
+    for vendor, condition in vendors.items():
+        vendor_to_add = {}
+        for cond in condition:
+            if cond["is_available"]:
+                vendor_to_add = {"vendor" : vendor, "is_available" : cond["is_available"], "condition" : cond["condition"], "price" : cond["price"], "vendor_link" : cond["vendor_link"]}
+                break
+            elif vendor_to_add == {}:
+                vendor_to_add = {"vendor" : vendor, "is_available" : cond["is_available"], "condition" : cond["condition"], "price" : cond["price"], "vendor_link" : cond["vendor_link"]}
+
+        vendor_table.append(vendor_to_add)
+
+
+    if price_to_show == 0 and condition_to_show == "":
+        price_to_show = card.card_price
+        condition_to_show = card.card_condition_fk.condition
+
+    data = {
+        "card" : card,
+        "all_vendor" : all_same_cards,
+        "is_available" : is_available,
+        "vendor_table" : vendor_table,
+        "price_to_show" : price_to_show,
+        "condition_to_show" : condition_to_show,
+        "set_to_show" : set_to_show.title(),
+        "rarity_to_show" : rarity_to_show,
+    }
+    return render(request, "home/card_detail.html", data)
 
 
 def import_cards_info(request):

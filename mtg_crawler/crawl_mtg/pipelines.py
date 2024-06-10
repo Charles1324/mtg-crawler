@@ -35,12 +35,18 @@ class CrawlMtgPipeline(object):
             card_price = item["card_price"]
 
             if card_price != actual_price:
-                self.cur.execute(""" UPDATE cards SET card_price = %s WHERE card_id = %s""", (
+                self.cur.execute(""" UPDATE cards SET card_vendor_link = %s, card_price = %s WHERE card_id = %s""", (
+                    item["card_vendor_link"],
                     item["card_price"],
                     result[0]
                 ))
                 spider.logger.warn("Price update: %s" % item['card_fk'].card_info_name)
             else:
+                self.cur.execute(""" UPDATE cards SET card_vendor_link = %s, card_price = %s WHERE card_id = %s""", (
+                    item["card_vendor_link"],
+                    item["card_price"],
+                    result[0]
+                ))
                 spider.logger.warn("Item already in database: %s" % item['card_fk'].card_info_name)
 
         else:
