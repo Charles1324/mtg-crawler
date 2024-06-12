@@ -14,7 +14,18 @@
     </header>
     <!-- Section-->
     <section class="py-5">
+
+        
         <div class="container px-4 px-lg-5 mt-5">
+            <div class="input-group mb-3">
+                <form method="post" action="{% url 'search' %}" class="input-group mb-3">
+                    {% csrf_token %}
+                    <input type="text" class="form-control" id="search_card" name="search_card" placeholder="Search card..." aria-label="Search card" aria-describedby="basic-addon2">
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary" type="submit">Search</button>
+                    </div>
+                </form>
+            </div>
             <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-3 row-cols-xl-4 justify-content-center">
                 {% for card in all_cards %}
                     <div class="col mb-5">
