@@ -35,19 +35,19 @@ class CrawlMtgPipeline(object):
             card_price = item["card_price"]
 
             if card_price != actual_price:
-                self.cur.execute(""" UPDATE cards SET card_vendor_link = %s, card_price = %s WHERE card_id = %s""", (
-                    item["card_vendor_link"],
+                self.cur.execute(""" UPDATE cards SET card_price = %s WHERE card_id = %s""", (
                     item["card_price"],
                     result[0]
                 ))
                 spider.logger.warn("Price update: %s" % item['card_fk'].card_info_name)
+                print("-"*50)
+                print("Price UPDATE: %s" % item['card_fk'].card_info_name)
+                print("-"*50)
             else:
-                self.cur.execute(""" UPDATE cards SET card_vendor_link = %s, card_price = %s WHERE card_id = %s""", (
-                    item["card_vendor_link"],
-                    item["card_price"],
-                    result[0]
-                ))
                 spider.logger.warn("Item already in database: %s" % item['card_fk'].card_info_name)
+                print("-"*50)
+                print("Item ALREADY in database: %s" % item['card_fk'].card_info_name)
+                print("-"*50)
 
         else:
             self.cur.execute(""" INSERT INTO cards (card_foil, card_vendor_link, card_available, card_price, card_condition_fk, card_fk, card_langue_fk, card_vendor_fk) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""", (
@@ -61,6 +61,9 @@ class CrawlMtgPipeline(object):
                 item["card_vendor_fk"].vendor_id,
             ))
             self.conn.commit()
+            print("-"*50)
+            print("Item ADD in database: %s" % item['card_fk'].card_info_name)
+            print("-"*50)
         
         return item
 

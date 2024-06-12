@@ -1,4 +1,13 @@
 from django.shortcuts import get_object_or_404
+from asgiref.sync import sync_to_async
+
+import os
+import django
+import sys
+sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
+os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
+django.setup()
+
 from crawl_mtg.items import CardsConditionsItem, LanguageItem
 
 def card_condition(card_title):

@@ -9,4 +9,5 @@ urlpatterns = [
     #path("", views.import_new_cards_info, name='import_sets'),
     path("", views.home, name='home_page'),
     path("carddetail/<str:card_id>", views.card_detail, name='card_detail_page'),
+    path("contact/", views.contact, name='contact_page'),
 ]

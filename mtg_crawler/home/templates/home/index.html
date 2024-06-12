@@ -1,5 +1,7 @@
 {% extends "home/base.html" %}
 
+{% block title %}Home{% endblock %}
+
 {% block content %}
     <!-- Header-->
     <header class="bg-dark py-5">
@@ -42,25 +44,43 @@
                     </div>
                 {% endfor %}
 
-                <div class="pagination">
-                    <span class="step-links">
-                        {% if page_obj.has_previous %}
-                            <a href="?page=1">&laquo; first</a>
-                            <a href="?page={{ page_obj.previous_page_number }}">previous</a>
-                        {% endif %}
-                
-                        <span class="current">
-                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
-                        </span>
-                
-                        {% if page_obj.has_next %}
-                            <a href="?page={{ page_obj.next_page_number }}">next</a>
-                            <a href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
-                        {% endif %}
-                    </span>
-                </div>
                 
             </div>
+
+            <div class="pagination d-flex justify-content-center">
+                <span class="step-links">
+                    {% if page_obj.has_previous %}
+                        <a class="btn btn-outline-dark mt-auto" href="?page=1">&laquo; first</a>
+                        <a class="btn btn-outline-dark mt-auto" href="?page={{ page_obj.previous_page_number }}">previous</a>
+                    {% else %}
+                        <a class="btn btn-outline-dark mt-auto disabled" href="?page=1" aria-disabled="true">&laquo; first</a>
+                        <a class="btn btn-outline-dark mt-auto disabled" href="" aria-disabled="true">previous</a>
+                    {% endif %}
+            
+                    <span class="current">
+                        {{ page_obj.number }}
+                    </span>
+
+                    {% for page in next_page %}
+                        <span class="current">
+                            <a class="btn btn-outline-dark mt-auto" href="{{ page.link }}">{{ page.num }}</a>
+                        </span>
+                    {% endfor %}
+
+                    <span class="current">
+                        {{ page_obj.paginator.num_pages }}
+                    </span>
+            
+                    {% if page_obj.has_next %}
+                        <a class="btn btn-outline-dark mt-auto" href="?page={{ page_obj.next_page_number }}">next</a>
+                        <a class="btn btn-outline-dark mt-auto" href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+                    {% else %}
+                        <a class="btn btn-outline-dark mt-auto disabled" href="" aria-disabled="true">next</a>
+                        <a class="btn btn-outline-dark mt-auto disabled" href="?page={{ page_obj.paginator.num_pages }}" aria-disabled="true">last &raquo;</a>
+                    {% endif %}
+                </span>
+            </div>
+            
         </div>
     </section>
 {% endblock%}

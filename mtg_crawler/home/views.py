@@ -1,6 +1,9 @@
 import datetime
 import json
+from django.conf import settings
+from django.core.mail import send_mail
 from django.shortcuts import render
+from django.contrib import messages
 from django.db import transaction
 from django.core.paginator import Paginator
 from django.db.models import Min
@@ -230,10 +233,26 @@ def home(request):
     # Convertir le dictionnaire en une liste de cartes uniques
     all_cards = list(unique_cards.values())
 
+    page_obj.number
+    page_obj.paginator.num_pages
+
+    more_paginator = True
+    num_page = 0
+    page_num = page_obj.number
+    next_page = []
+
+    while(more_paginator):
+        next_page.append({"link" : "?page=" + str(page_num + 1), "num" : page_num + 1})
+        page_num+=1
+        num_page+=1
+        if num_page == 10:
+            more_paginator = False
+
     data = {
         "page_obj": page_obj,
         "all_cards": all_cards,
-    }
+        "next_page": next_page
+    } 
     return render(request, "home/index.html", data)
 
  
@@ -290,6 +309,30 @@ def card_detail(request, card_id):
     }
     return render(request, "home/card_detail.html", data)
 
+
+def contact(request):
+    
+    if request.method == "POST":
+        contactEmail = request.POST["email"]
+        contactSubject = request.POST["subjet"]
+        contactMessage = request.POST["message"]
+
+        subject = f"!!! CONTACT !!! - {contactSubject}"
+        message = f"Envoyer par : {contactEmail}\nSujet : {contactSubject}\nMessage : {contactMessage}"
+
+        from_email = settings.EMAIL_HOST_USER
+        to_list = [settings.EMAIL_HOST_USER]
+        send_mail(subject, message, from_email, to_list, fail_silently=False)
+
+        subject = f"Auto reply - {contactSubject}"
+        message = "Votre message a bien été envoyer.\nNous vous répondrons aux courant des prochains jours ouvrables.\n\nMerci de votre patience.\n\nMTG Crawler"
+        from_email = settings.EMAIL_HOST_USER
+        to_list = [contactEmail]
+        send_mail(subject, message, from_email, to_list, fail_silently=False)
+
+        messages.success(request, "Votre message a été envoyer avec succès!")
+
+    return render(request, "home/contact.html")
 
 def import_cards_info(request):
     # url = "https://api.scryfall.com/cards"

@@ -1,0 +1,65 @@
+{% extends "home/base.html" %}
+{% load static %}
+
+{% block title %}Contact{% endblock %}
+
+{% block ajoutLink %}
+
+<script defer src="{% static 'js/script_register.js' %}"></script>
+
+{% endblock %}
+
+{% block content %}
+<section class="space-top space-extra-bottom" style="height: 83vh;">
+    <div class="container h-100">
+
+        <div id="errorRegisterDj">
+            {% for message in messages %}
+            <div class="d-flex justify-content-center mt-5">
+                <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" role="alert">
+                    <div>
+                        <strong>Message : </strong> {{ message }}
+                    </div>
+                    <button type="button" class="ms-2 close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="d-flex justify-content-center align-items-center h-100">
+            <div class="text-center">
+
+                <h3 style="color: var(--gold-light);">Contact</h3>
+
+                <form method="post" action="">
+                    {% csrf_token %}
+        
+                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 600px;">
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Courriel" required>
+                        <label for="email">Courriel</label>
+                    </div>
+
+                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 600px;">
+                        <input type="text" class="form-control" id="subjet" name="subjet" placeholder="Sujet" required>
+                        <label for="subjet">Sujet</label>
+                    </div>
+
+                    <div class="form-floating mb-1 col-md-3 mt-1 w-75" style="min-width: 600px;">
+                        <textarea class="form-control" style="min-height: 150px;" name="message" id="message" cols="30" rows="10" placeholder="Message"></textarea>
+                        <label for="message">Message</label>
+                    </div>
+
+
+                    <div class="mb-2">
+                        <button id="connexion" type="submit" class="btn btn-dark mt-2">Envoyer</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+        
+    </div>
+</section>
+{% endblock %}

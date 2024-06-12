@@ -1,5 +1,13 @@
 from django.shortcuts import get_object_or_404
-from crawl_mtg.items import CardsSetsItem, CardsInfosItem
+
+import os
+import django
+import sys
+sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
+os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
+django.setup()
+
+from crawl_mtg.items import CardsSetsItem, CardsInfosItem, CardsItem
 
 
 def extract_card_name_and_set(card):
@@ -9,8 +17,12 @@ def extract_card_name_and_set(card):
     card_set_full_name = ""
     to_remove = ""
 
-    collector_number = card["variants"][0]["sku"].split("-")[1]
     
+    try:
+        collector_number = card["variants"][0]["sku"].split("-")[1]
+    except:
+        collector_number = 999999999999
+        
     # Trouver le nom de l'ensemble entre '[' et ']'
     start_index = card_title.find("[") + 1
     end_index = card_title.find("]")
