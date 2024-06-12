@@ -48,37 +48,51 @@
             </div>
 
             <div class="pagination d-flex justify-content-center">
-                <span class="step-links">
-                    {% if page_obj.has_previous %}
-                        <a class="btn btn-outline-dark mt-auto" href="?page=1">&laquo; first</a>
-                        <a class="btn btn-outline-dark mt-auto" href="?page={{ page_obj.previous_page_number }}">previous</a>
-                    {% else %}
-                        <a class="btn btn-outline-dark mt-auto disabled" href="?page=1" aria-disabled="true">&laquo; first</a>
-                        <a class="btn btn-outline-dark mt-auto disabled" href="" aria-disabled="true">previous</a>
-                    {% endif %}
-            
-                    <span class="current">
-                        {{ page_obj.number }}
-                    </span>
+                <nav aria-label="...">
 
-                    {% for page in next_page %}
-                        <span class="current">
-                            <a class="btn btn-outline-dark mt-auto" href="{{ page.link }}">{{ page.num }}</a>
-                        </span>
-                    {% endfor %}
+                    <ul class="pagination">
 
-                    <span class="current">
-                        {{ page_obj.paginator.num_pages }}
-                    </span>
-            
-                    {% if page_obj.has_next %}
-                        <a class="btn btn-outline-dark mt-auto" href="?page={{ page_obj.next_page_number }}">next</a>
-                        <a class="btn btn-outline-dark mt-auto" href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
-                    {% else %}
-                        <a class="btn btn-outline-dark mt-auto disabled" href="" aria-disabled="true">next</a>
-                        <a class="btn btn-outline-dark mt-auto disabled" href="?page={{ page_obj.paginator.num_pages }}" aria-disabled="true">last &raquo;</a>
-                    {% endif %}
-                </span>
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">previous</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">1</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link disabled" href="#">previous</a>
+                            </li>
+                        {% endif %}
+
+                        {% for page in prev_page %}
+                            <li class="page-item"><a class="page-link" href="{{ page.link }}">{{ page.num }}</a></li>
+                        {% endfor %}
+
+                        <li class="page-item active">
+                            <a class="page-link" href="#">{{ page_obj.number }}<span class="sr-only"></span></a>
+                        </li>
+                        
+                        {% for page in next_page %}
+                            <li class="page-item"><a class="page-link" href="{{ page.link }}">{{ page.num }}</a></li>
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-disabled="true">{{ page_obj.paginator.num_pages }}</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">next</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#">next</a>
+                            </li>
+                        {% endif %}
+
+                    </ul>
+
+                  </nav>
             </div>
             
         </div>

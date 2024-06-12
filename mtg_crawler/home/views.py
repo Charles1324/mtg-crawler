@@ -236,22 +236,47 @@ def home(request):
     page_obj.number
     page_obj.paginator.num_pages
 
-    more_paginator = True
+    more_next_paginator = True
+    more_prev_paginator = True
     num_page = 0
     page_num = page_obj.number
     next_page = []
+    prev_page = []
 
-    while(more_paginator):
-        next_page.append({"link" : "?page=" + str(page_num + 1), "num" : page_num + 1})
-        page_num+=1
-        num_page+=1
-        if num_page == 10:
-            more_paginator = False
+    while(more_next_paginator):
+        if page_num >= page_obj.paginator.num_pages - 1:
+            more_next_paginator = False
+        else:
+            next_page.append({"link" : "?page=" + str(page_num + 1), "num" : page_num + 1})
+            page_num+=1
+            num_page+=1
+
+        if num_page == 3:
+            more_next_paginator = False
+
+    page_num = page_obj.number
+    num_page = 0
+
+    while(more_prev_paginator):
+        if page_num <= 2:
+            more_prev_paginator = False
+            prev_page.reverse()
+        else:
+            prev_page.append({"link" : "?page=" + str(page_num - 1), "num" : page_num - 1})
+            page_num-=1
+            num_page+=1
+
+            print(page_num)
+            
+        if num_page == 3:
+            more_prev_paginator = False
+            prev_page.reverse()
 
     data = {
         "page_obj": page_obj,
         "all_cards": all_cards,
-        "next_page": next_page
+        "next_page": next_page,
+        "prev_page": prev_page
     } 
     return render(request, "home/index.html", data)
 
