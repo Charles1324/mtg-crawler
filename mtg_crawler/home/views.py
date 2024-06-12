@@ -265,8 +265,6 @@ def home(request):
             prev_page.append({"link" : "?page=" + str(page_num - 1), "num" : page_num - 1})
             page_num-=1
             num_page+=1
-
-            print(page_num)
             
         if num_page == 3:
             more_prev_paginator = False
