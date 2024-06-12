@@ -2,7 +2,7 @@ import datetime
 import json
 from django.conf import settings
 from django.core.mail import send_mail
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.contrib import messages
 from django.db import transaction
 from django.core.paginator import Paginator
@@ -284,14 +284,14 @@ def home(request):
     } 
     return render(request, "home/index.html", data)
 
-def search_card(request):
-
+def search(request):
     if request.method == "POST":
         card_name = request.POST["search_card"]
-        print("ici")
     else:
-        print("La")
         card_name = ""
+    return redirect("search", card_name)
+
+def search_card(request, card_name):
 
     cards = CardsInfos.objects.filter(card_info_name__icontains=card_name)
 
