@@ -294,9 +294,10 @@ def contact(request):
         to_list = [contactEmail]
         send_mail(subject, message, from_email, to_list, fail_silently=False)
 
-        messages.success(request, "Votre message a été envoyer avec succès!")
+        return redirect("home_page")
 
     return render(request, "home/contact.html")
+
 
 def import_cards_info(request):
     # url = "https://api.scryfall.com/cards"
