@@ -9,8 +9,9 @@ https://docs.djangoproject.com/en/5.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/
 """
-
+from django.core.management.utils import get_random_secret_key
 from pathlib import Path
+import environ
 import os
 
 # Pour importer les variables d'environnement.
@@ -18,19 +19,26 @@ import dotenv
 dotenv.load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+env = environ.Env()
+environ.Env.read_env(env_file=str(BASE_DIR / "blog" / ".env"))
+
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY")
+SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool("DEBUG")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
 
 
 # Application definition
@@ -83,21 +91,21 @@ WSGI_APPLICATION = 'mtg_crawler.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
-        'NAME'    : os.environ.get("NAME"),                 # <-- UPDATED line
-        'USER'    : os.environ.get("USER"),                     # <-- UPDATED line
-        'PASSWORD': os.environ.get("PASSWORD"),              # <-- UPDATED line
-        'HOST'    : os.environ.get("HOST"),                # <-- UPDATED line
-        'PORT'    : os.environ.get("PORT"),
+        'NAME'    : env("NAME"),                 # <-- UPDATED line
+        'USER'    : env("USER"),                     # <-- UPDATED line
+        'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
+        'HOST'    : env("HOST"),                # <-- UPDATED line
+        'PORT'    : env("PORT"),
     }
 }
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_USE_TLS = True
 EMAIL_PORT = 587 # si le port est 587 il faut mettre "EMAIL_USE_TLS = True" et si c'est 465 il faut mettre "EMAIL_USE_SSL = True"
-EMAIL_HOST = 'smtp.gmail.com' # ********** Dois être modifier si ce n'est pas un gmail **********
-EMAIL_FROM = 'mtg.crawler@gmail.com' # Mettre l'addresse mail de la client ex : institutinfinit@gmail.com
-EMAIL_HOST_USER = 'mtg.crawler@gmail.com'  # Mettre l'addresse mail de la client ex : institutinfinit@gmail.com
-EMAIL_HOST_PASSWORD = 'kmad pbxs abge exjy' # Activer la validation a deux étape du mail et créer un mot de passe d'application
+EMAIL_HOST = env("EMAIL_HOST") # ********** Dois être modifier si ce n'est pas un gmail **********
+EMAIL_FROM = env("EMAIL_FROM") # Mettre l'addresse mail de la client ex : institutinfinit@gmail.com
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")  # Mettre l'addresse mail de la client ex : institutinfinit@gmail.com
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD") # Activer la validation a deux étape du mail et créer un mot de passe d'application
 
 
 # Password validation
@@ -135,10 +143,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
 STATIC_URL = 'static/'
-
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'mediafiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
