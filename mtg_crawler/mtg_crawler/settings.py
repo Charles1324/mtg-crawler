@@ -11,6 +11,11 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 from pathlib import Path
+import os
+
+# Pour importer les variables d'environnement.
+import dotenv
+dotenv.load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-g4%serbnkqcv6&lqho42a8=wao9l)^4f&5zbk2)!de5gpy%^^l'
+SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -78,11 +83,11 @@ WSGI_APPLICATION = 'mtg_crawler.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
-        'NAME'    : 'mtg_crawler',                 # <-- UPDATED line
-        'USER'    : 'root',                     # <-- UPDATED line
-        'PASSWORD': '',              # <-- UPDATED line
-        'HOST'    : 'localhost',                # <-- UPDATED line
-        'PORT'    : '3306',
+        'NAME'    : os.environ.get("NAME"),                 # <-- UPDATED line
+        'USER'    : os.environ.get("USER"),                     # <-- UPDATED line
+        'PASSWORD': os.environ.get("PASSWORD"),              # <-- UPDATED line
+        'HOST'    : os.environ.get("HOST"),                # <-- UPDATED line
+        'PORT'    : os.environ.get("PORT"),
     }
 }
 

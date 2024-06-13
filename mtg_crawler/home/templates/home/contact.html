@@ -36,17 +36,17 @@
                 <form method="post" action="">
                     {% csrf_token %}
         
-                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 600px;">
+                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 30vw;">
                         <input type="email" class="form-control" id="email" name="email" placeholder="Courriel" required>
                         <label for="email">Courriel</label>
                     </div>
 
-                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 600px;">
+                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 30vw;">
                         <input type="text" class="form-control" id="subjet" name="subjet" placeholder="Sujet" required>
                         <label for="subjet">Sujet</label>
                     </div>
 
-                    <div class="form-floating mb-1 col-md-3 mt-1 w-75" style="min-width: 600px;">
+                    <div class="form-floating mb-1 col-md-3 mt-1 w-100" style="min-width: 30vw;">
                         <textarea class="form-control" style="min-height: 150px;" name="message" id="message" cols="30" rows="10" placeholder="Message"></textarea>
                         <label for="message">Message</label>
                     </div>

@@ -87,7 +87,7 @@ class FindAllUniqueCard():
                 page_num+=1
                 num_page+=1
 
-            if num_page == 3:
+            if num_page == 2:
                 more_next_paginator = False
 
         page_num = page_obj.number
@@ -102,7 +102,7 @@ class FindAllUniqueCard():
                 page_num-=1
                 num_page+=1
                 
-            if num_page == 3:
+            if num_page == 2:
                 more_prev_paginator = False
                 prev_page.reverse()
 

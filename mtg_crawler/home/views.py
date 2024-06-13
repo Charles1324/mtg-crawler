@@ -198,11 +198,14 @@ def home(request):
 def search(request):
     if request.method == "POST":
         card_name = request.POST["search_card"]
+        if card_name == "":
+            card_name = "empty name"
     else:
-        card_name = ""
+        card_name = "empty name"
     return redirect("search", card_name)
 
 def search_card(request, card_name):
+    no_card_found = False
 
     cards = CardsInfos.objects.filter(card_info_name__icontains=card_name)
 
@@ -210,12 +213,16 @@ def search_card(request, card_name):
 
     next_page, prev_page = FindAllUniqueCard.paginator_management(page_obj)
 
+    if all_cards == []:
+        no_card_found = True
+
 
     data = {
         "page_obj": page_obj,
         "all_cards": all_cards,
         "next_page": next_page,
-        "prev_page": prev_page
+        "prev_page": prev_page,
+        "no_card_found": no_card_found
     } 
 
     return render(request, "home/index.html", data)

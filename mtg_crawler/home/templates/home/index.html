@@ -1,14 +1,15 @@
 {% extends "home/base.html" %}
+{% load static %}
 
 {% block title %}Home{% endblock %}
 
 {% block content %}
     <!-- Header-->
-    <header class="bg-dark py-5">
+    <header class="bg-dark py-5" style="background-position: bottom; background-repeat: no-repeat; background-size: cover; background-image: url({% static 'media/header.jpg' %});">
         <div class="container px-4 px-lg-5 my-5">
             <div class="text-center text-white">
-                <h1 class="display-4 fw-bolder">Shop in style</h1>
-                <p class="lead fw-normal text-white-50 mb-0">With this shop hompeage template</p>
+                <h1 class="display-4 fw-bolder">MTG CRAWLER</h1>
+                <p class="lead fw-normal text-white-75 mb-0">Find the best card for the best price</p>
             </div>
         </div>
     </header>
@@ -22,36 +23,41 @@
                     {% csrf_token %}
                     <input type="text" class="form-control" id="search_card" name="search_card" placeholder="Search card..." aria-label="Search card" aria-describedby="basic-addon2">
                     <div class="input-group-append">
-                        <button class="btn btn-outline-secondary" type="submit">Search</button>
+                        <button class="btn btn-outline-dark" type="submit">Search</button>
                     </div>
                 </form>
             </div>
             <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-3 row-cols-xl-4 justify-content-center">
+                {% if no_card_found %}
+                    <div class="d-flex justify-content-center" style="height: 25vh;">
+                        <h3>No card was found</h3>  
+                    </div>
+                {% endif %}
                 {% for card in all_cards %}
                     <div class="col mb-5">
-                        <div class="card h-100">
-                            <!-- Sale badge-->
-                            <div class="badge bg-{% if card.is_available %}success{% else %}danger{% endif %} text-white position-absolute" style="top: 1.75rem; right: 0.5rem;">{% if card.is_available %}<i class="bi bi-check-lg" title="In Stock"></i>{% else %}<i class="bi bi-x-lg" title="Out of Stock"></i>{% endif %}</div>
-                            <!-- Product image-->
-                             <div style="background-image: cover; ">
-                                 <img class="card-img-top" src="{{ card.card_image }}" alt="{{ card.card_info_name }}" />
-                             </div>
-                            <!-- Product details-->
-                            <div class="card-body p-2">
-                                <div class="text-center">
-                                    <!-- Product name-->
-                                    <a href="{{ card.card_vendor_link }}" target="_blank">
+                        <a class="" style="text-decoration: None;" href="/carddetail/{{ card.card_id }}">
+                            <div class="card h-100 pt-3 px-3">
+                                <!-- Sale badge-->
+                                <div class="badge bg-{% if card.is_available %}success{% else %}danger{% endif %} text-white position-absolute" style="top: 1.75rem; right: 0.5rem;">{% if card.is_available %}<i class="bi bi-check-lg" title="In Stock"></i>{% else %}<i class="bi bi-x-lg" title="Out of Stock"></i>{% endif %}</div>
+                                <!-- Product image-->
+                                <div>
+                                    <img class="card-img-top" style="border-radius: 0.25rem;" src="{{ card.card_image }}" alt="{{ card.card_info_name }}" />
+                                </div>
+                                <!-- Product details-->
+                                <div class="card-body p-2">
+                                    <div class="text-center" style="color: #000;">
+                                        <!-- Product name-->
                                         <h5 class="fw-bolder">{{ card.card_info_name }}</h5>
-                                    </a>
-                                    <!-- Product price-->
-                                    {{ card.card_price|floatformat:2 }}$
+                                        <!-- Product price-->
+                                        {{ card.card_price|floatformat:2 }}$
+                                    </div>
+                                </div>
+                                <!-- Product actions-->
+                                <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                                    <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="/carddetail/{{ card.card_id }}">View card</a></div>
                                 </div>
                             </div>
-                            <!-- Product actions-->
-                            <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
-                                <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="/carddetail/{{ card.card_id }}">View card</a></div>
-                            </div>
-                        </div>
+                        </a>
                     </div>
                 {% endfor %}
 
@@ -65,7 +71,7 @@
 
                         {% if page_obj.has_previous %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">previous</a>
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">prev</a>
                             </li>
                             <li class="page-item">
                                 <a class="page-link" href="?page=1">1</a>
@@ -97,7 +103,7 @@
                             </li>
                         {% else %}
                             <li class="page-item disabled">
-                                <a class="page-link" href="#">next</a>
+                                <a class="page-link disabled" href="#">next</a>
                             </li>
                         {% endif %}
 
