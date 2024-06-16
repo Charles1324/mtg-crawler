@@ -13,8 +13,7 @@ from crawl_mtg.items import CardsConditionsItem, LanguageItem
 def card_condition(card_title):
     is_foil = False
     condition = card_title.replace("-", " ").strip()
-    card_condition_fk = get_object_or_404(CardsConditionsItem.django_model, condition_abbreviation="NM")
-    card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="EN")
+    card_language_fk = ""
 
     if "Foil" in card_title:
         is_foil = True
@@ -24,6 +23,8 @@ def card_condition(card_title):
     if "French" in card_title:
         card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="FR")
         condition = condition.replace("French", "").strip()
+    else:
+        card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="EN")
 
 
     all_condition = [

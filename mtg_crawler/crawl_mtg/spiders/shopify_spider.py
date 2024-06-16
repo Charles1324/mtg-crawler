@@ -34,27 +34,50 @@ class ShopifySpider(scrapy.Spider):
                 card_handle = card["handle"]
 
                 if card_info != None:
+                    is_available = False
+                    vendor_fk = ""
+                    price = ""
+                    card_vendor_link = ""
+                    is_foil = ""
+                    card_condition_fk = ""
+                    language = ""
+
                     for variant in card["variants"]:
                         try:
-                            vendor_fk = get_object_or_404(VendorsItem.django_model, vendor_web_site=self.url)
-                            card_vendor_link = self.url + "products/" + card_handle + "?variant=" + str(variant["id"])
-                            is_foil, card_condition_fk, language = card_condition(variant["title"])
+                            if variant["available"]:
+                                vendor_fk = get_object_or_404(VendorsItem.django_model, vendor_web_site=self.url)
+                                price = float(variant["price"])
+                                card_vendor_link = self.url + "products/" + card_handle + "?variant=" + str(variant["id"])
+                                is_foil, card_condition_fk, language = card_condition(variant["title"])
+                                is_available = True
+                                break
 
-                            yield {
-                                "card_foil" : is_foil,
-                                "card_vendor_link" : card_vendor_link,
-                                "card_available" : variant["available"],
-                                "card_price" : float(variant["price"]),
-                                "card_condition_fk" : card_condition_fk,
-                                "card_fk" : card_info,
-                                "card_langue_fk" : language,
-                                "card_vendor_fk" : vendor_fk,
-                            }
+
                         except Exception as ex:
                             print("*"*100)
                             print(ex)
                             print(card["title"])
                             print("*"*100)
+
+                    if not is_available:
+                        first_card_variant = card["variants"][0]
+                        vendor_fk = get_object_or_404(VendorsItem.django_model, vendor_web_site=self.url)
+                        price = float(first_card_variant["price"])
+                        card_vendor_link = self.url + "products/" + card_handle + "?variant=" + str(first_card_variant["id"])
+                        is_foil, card_condition_fk, language = card_condition(first_card_variant["title"])
+
+
+                    yield {
+                        "card_foil" : is_foil,
+                        "card_vendor_link" : card_vendor_link,
+                        "card_available" : is_available,
+                        "card_price" : price,
+                        "card_condition_fk" : card_condition_fk,
+                        "card_fk" : card_info,
+                        "card_langue_fk" : language,
+                        "card_vendor_fk" : vendor_fk,
+                    }
+
 
         self.page += 1
 
