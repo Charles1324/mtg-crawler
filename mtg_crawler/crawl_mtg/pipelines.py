@@ -57,7 +57,6 @@ class CrawlMtgPipeline(object):
             spider.logger.error(f"Error processing item: {e}")
             return item
 
-
         if result:
             actual_condition = result[5]
             actual_price = result[4]
