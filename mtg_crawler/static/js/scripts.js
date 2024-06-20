@@ -18,20 +18,3 @@ function showMore(){
 
     }
 }
-
-function showPassword(){
-    let btn = document.getElementById("btnShowPassword");
-    let showHide = btn.parentElement.parentElement.getElementsByClassName("form-control");
-    
-    if(btn.children[0].className == "fa-regular fa-eye")
-    {
-        btn.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
-        showHide[0].attributes[0].nodeValue = "text";
-    }
-    else
-    {
-        btn.innerHTML = '<i class="fa-regular fa-eye"></i>';
-        showHide[0].attributes[0].nodeValue = "password";
-    }
-    
-}
