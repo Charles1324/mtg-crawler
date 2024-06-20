@@ -16,10 +16,9 @@ class CrawlMtgPipeline(object):
     def connect(self):
         try:
             self.conn = mysql.connector.connect(
-                host = "SpiderKing1324.mysql.pythonanywhere-services.com",
-                user = "SpiderKing1324",
-                password = "3sGm47Ssa_q@3_X0",
-                database = "SpiderKing1324$mtg_crawler"
+                host = "localhost",
+                user = "root",
+                database = "mtg_crawler"
             )
 
             self.cur = self.conn.cursor(buffered=True)
