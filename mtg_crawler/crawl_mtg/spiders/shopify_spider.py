@@ -8,7 +8,7 @@ from scrapy.utils.reactor import install_reactor
 import os
 import django
 import sys
-sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
+sys.path.append("/home/SpiderKing1324/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
@@ -23,7 +23,7 @@ class ShopifySpider(scrapy.Spider):
     name = "shopify"
     page = 1
 
-    
+
 
     async def parse(self, response):
         cards = json.loads(response.text)['products']
@@ -77,7 +77,6 @@ class ShopifySpider(scrapy.Spider):
                         "card_langue_fk" : language,
                         "card_vendor_fk" : vendor_fk,
                     }
-
 
         self.page += 1
 

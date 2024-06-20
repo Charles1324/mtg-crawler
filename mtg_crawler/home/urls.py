@@ -11,5 +11,7 @@ urlpatterns = [
     path("search/", views.search, name='search'),
     path("search/<str:card_name>", views.search_card, name='search'),
     path("carddetail/<str:card_id>", views.card_detail, name='card_detail_page'),
+    path("update/", views.update, name='update_page'),
     path("contact/", views.contact, name='contact_page'),
+    path("clear_session/", views.clear_session, name='clear_session'),
 ]

@@ -1,6 +1,8 @@
 from django.core.paginator import Paginator
-from django.db.models import Min
+from django.db.models import Min, Q, Count
 from .models import *
+
+
 
 class FindAllUniqueCard():
 
@@ -27,15 +29,12 @@ class FindAllUniqueCard():
         # Extraire les IDs uniques
         unique_card_ids = [item['min_id'] for item in unique_cards_db]
 
-        # Paginer les IDs uniques
         paginator = Paginator(unique_card_ids, page_size)
         page_obj = paginator.get_page(page_number)
 
         # Récupérer les cartes uniques pour la page courante
         cards_db = Cards.objects.filter(card_id__in=page_obj.object_list).select_related('card_fk', 'card_condition_fk', 'card_vendor_fk')
 
-
-        # Dictionnaire pour stocker les cartes uniques avec leurs vendeurs et leur disponibilité
         unique_cards = {}
 
         # Parcours des cartes pour les regrouper par leur identifiant unique
@@ -51,7 +50,6 @@ class FindAllUniqueCard():
                     "card_price": card_db.card_price,
                     "card_vendor_link": card_db.card_vendor_link,
                     "card_image": card_db.card_fk.card_info_image,
-                    "vendors": [],
                     "is_available": card_db.card_available  # Ajout du champ de disponibilité
                 }
 
@@ -60,18 +58,13 @@ class FindAllUniqueCard():
             if card_availability:
                 unique_cards[card_key]["is_available"] = True
 
-            unique_cards[card_key]["vendors"].append({
-                "vendor_name": card_db.card_vendor_fk.vendor_name,
-                "card_available": card_db.card_available
-            })
-
         # Convertir le dictionnaire en une liste de cartes uniques
         all_cards = list(unique_cards.values())
 
         return all_cards, page_obj
     
 
-    def paginator_management(page_obj):
+    def paginator_management(page_obj, request=None):
         more_next_paginator = True
         more_prev_paginator = True
         num_page = 0
@@ -79,11 +72,30 @@ class FindAllUniqueCard():
         next_page = []
         prev_page = []
 
+
+        session = request.session if request else None
+
+        if request and request.method == 'GET':
+            session['filter_data'] = request.GET
+
+        try:
+            next = "?card_name=" + session['filter_data']["card_name"] + "&price_min=" + session['filter_data']["price_min"] + "&price_max=" + session['filter_data']["price_max"] + "&color=" + session['filter_data']["color"] + "&set_name=" + session['filter_data']["set_name"] + "&type=" + session['filter_data']["type"] + "&cost=" + session['filter_data']["cost"] + "&power=" + session['filter_data']["power"] + "&toughness=" + session['filter_data']["toughness"] + "&page=" + str(page_num + 1)
+        except:
+            next = "?page=" + str(page_num + 1)
+
+        try:
+            prev =  "?card_name=" + session['filter_data']["card_name"] + "&price_min=" + session['filter_data']["price_min"] + "&price_max=" + session['filter_data']["price_max"] + "&color=" + session['filter_data']["color"] + "&set_name=" + session['filter_data']["set_name"] + "&type=" + session['filter_data']["type"] + "&cost=" + session['filter_data']["cost"] + "&power=" + session['filter_data']["power"] + "&toughness=" + session['filter_data']["toughness"] + "&page=" + str(page_num - 1)
+        except:
+            prev = "?page=" + str(page_num - 1)
+
         while(more_next_paginator):
             if page_num >= page_obj.paginator.num_pages - 1:
                 more_next_paginator = False
             else:
-                next_page.append({"link" : "?page=" + str(page_num + 1), "num" : page_num + 1})
+                try:
+                    next_page.append({"link" : "?card_name=" + session['filter_data']["card_name"] + "&price_min=" + session['filter_data']["price_min"] + "&price_max=" + session['filter_data']["price_max"] + "&color=" + session['filter_data']["color"] + "&set_name=" + session['filter_data']["set_name"] + "&type=" + session['filter_data']["type"] + "&cost=" + session['filter_data']["cost"] + "&power=" + session['filter_data']["power"] + "&toughness=" + session['filter_data']["toughness"] + "&page=" + str(page_num + 1), "num" : page_num + 1})
+                except:
+                    next_page.append({"link" : "?page=" + str(page_num + 1), "num" : page_num + 1})
                 page_num+=1
                 num_page+=1
 
@@ -98,7 +110,10 @@ class FindAllUniqueCard():
                 more_prev_paginator = False
                 prev_page.reverse()
             else:
-                prev_page.append({"link" : "?page=" + str(page_num - 1), "num" : page_num - 1})
+                try:
+                    prev_page.append({"link" : "?card_name=" + session['filter_data']["card_name"] + "&price_min=" + session['filter_data']["price_min"] + "&price_max=" + session['filter_data']["price_max"] + "&color=" + session['filter_data']["color"] + "&set_name=" + session['filter_data']["set_name"] + "&type=" + session['filter_data']["type"] + "&cost=" + session['filter_data']["cost"] + "&power=" + session['filter_data']["power"] + "&toughness=" + session['filter_data']["toughness"] + "&page=" + str(page_num - 1), "num" : page_num - 1})
+                except:
+                    prev_page.append({"link" : "?page=" + str(page_num - 1), "num" : page_num - 1})
                 page_num-=1
                 num_page+=1
                 
@@ -106,4 +121,4 @@ class FindAllUniqueCard():
                 more_prev_paginator = False
                 prev_page.reverse()
 
-        return next_page, prev_page
+        return next_page, next, prev_page, prev

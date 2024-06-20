@@ -6,75 +6,175 @@
 
 # useful for handling different item types with a single interface
 import mysql.connector
-
+from mysql.connector import Error, InterfaceError
 
 class CrawlMtgPipeline(object):
-    
-    def __init__(self) -> None:
-        self.conn = mysql.connector.connect(
-            host = "localhost",
-            user = "root",
-            database = "mtg_crawler"
-        )
 
-        self.cur = self.conn.cursor()
+    def __init__(self):
+        self.connect()
+
+    def connect(self):
+        try:
+            self.conn = mysql.connector.connect(
+                host = "SpiderKing1324.mysql.pythonanywhere-services.com",
+                user = "SpiderKing1324",
+                password = "3sGm47Ssa_q@3_X0",
+                database = "SpiderKing1324$mtg_crawler"
+            )
+
+            self.cur = self.conn.cursor(buffered=True)
+
+            self.items_to_update = []
+            self.items_to_add = []
+            self.items_is_update = 0
+            self.num_bulk = 500
+        except Exception as e:
+            print(f"Error connecting to MySQL: {e}")
+
+    def reconnect(self):
+        try:
+            self.conn.ping(reconnect=True, attempts=3, delay=5)
+        except InterfaceError as e:
+            print(f"Reconnecting to MySQL: {e}")
+            self.connect()
+        except Error as e:
+            print(f"Error pinging MySQL: {e}")
+            self.connect()
 
     def process_item(self, item, spider):
+        try:
+            self.reconnect()
 
-        self.cur.execute("""SELECT * FROM cards WHERE card_fk = %s AND card_vendor_fk = %s AND card_langue_fk = %s AND card_foil = %s""", (
-            item['card_fk'].card_info_id,
-            item['card_vendor_fk'].vendor_id,
-            item['card_langue_fk'].language_id,
-            item['card_foil']
-        ))
-        result = self.cur.fetchone()
+            self.cur.execute("""SELECT * FROM cards WHERE card_fk = %s AND card_vendor_fk = %s AND card_langue_fk = %s AND card_condition_fk = %s AND card_foil = %s""", (
+                item['card_fk'].card_info_id,
+                item['card_vendor_fk'].vendor_id,
+                item['card_langue_fk'].language_id,
+                item['card_condition_fk'].condition_id,
+                item['card_foil']
+            ))
+            result = self.cur.fetchone()
+        except Exception as e:
+            spider.logger.error(f"Error processing item: {e}")
+            return item
 
         if result:
             actual_condition = result[5]
             actual_price = result[4]
             actual_available = result[3]
-            card_condition = item["card_condition_fk"].condition_id
-            card_price = item["card_price"]
-            card_available = item["card_available"]
 
-            if card_price != actual_price or card_available != actual_available or card_condition != actual_condition:
-                self.cur.execute(""" UPDATE cards SET card_price = %s AND card_available = %s AND card_condition_fk = %s AND card_vendor_link = %s WHERE card_id = %s""", (
-                    item["card_price"],
-                    item["card_available"],
-                    item["card_condition_fk"].condition_id,
-                    item["card_vendor_link"],
-                    result[0]
-                ))
-                # spider.logger.warn("Price update: %s" % item['card_fk'].card_info_name)
-                print("-"*50)
-                print("Price UPDATE: %s" % item['card_fk'].card_info_name)
-                print("-"*50)
-            else:
-                # spider.logger.warn("Item already in database: %s" % item['card_fk'].card_info_name)
-                print("-"*50)
-                print("Item ALREADY in database: %s" % item['card_fk'].card_info_name)
-                print("-"*50)
+            if item["card_price"] != actual_price or item["card_available"] != actual_available or item["card_condition_fk"].condition_id != actual_condition:
+                self.items_to_update.append([item, result])
+
+                if len(self.items_to_update) >= self.num_bulk:
+                    self.items_is_update += len(self.items_to_update)
+                    self.bulk_update()
 
         else:
-            self.cur.execute(""" INSERT INTO cards (card_foil, card_vendor_link, card_available, card_price, card_condition_fk, card_fk, card_langue_fk, card_vendor_fk) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""", (
-                item["card_foil"],
-                item["card_vendor_link"],
-                item["card_available"],
-                item["card_price"],
-                item["card_condition_fk"].condition_id,
-                item["card_fk"].card_info_id,
-                item["card_langue_fk"].language_id,
-                item["card_vendor_fk"].vendor_id,
-            ))
-            self.conn.commit()
-            print("-"*50)
-            print("Item ADD in database: %s" % item['card_fk'].card_info_name)
-            print("-"*50)
-        
+            self.items_to_add.append(item)
+
+            if len(self.items_to_add) >= self.num_bulk:
+                self.bulk_add()
+
         return item
 
 
+    def bulk_update(self):
+        if not self.items_to_update:
+            return
+
+        try:
+            update_query = """
+                UPDATE cards SET card_price = %s, card_available = %s, card_condition_fk = %s, card_vendor_link = %s WHERE card_id = %s
+            """
+
+            vendor = ""
+
+            for item, result in self.items_to_update:
+                new_price = item["card_price"]
+                is_available = item["card_available"]
+                condition_id = item["card_condition_fk"].condition_id
+                card_vendor_link = item["card_vendor_link"]
+                card_id = result[0]
+
+                vendor = item['card_vendor_fk'].vendor_name
+
+                self.reconnect()
+                self.cur.execute(update_query, (
+                    new_price,
+                    is_available,
+                    condition_id,
+                    card_vendor_link,
+                    card_id
+                ))
+
+
+            self.conn.commit()
+            self.items_to_update.clear()
+            print("-"*50)
+            print(f"UPDATE : GOOD - {self.items_is_update} - {vendor}")
+            print("-"*50)
+
+        except mysql.connector.Error as e:
+            self.conn.rollback()
+            print("*"*100)
+            print(f"Error during bulk update: {e}")
+            print("*"*100)
+
+    def bulk_add(self):
+        if not self.items_to_add:
+            return
+
+        try:
+            add_query = """INSERT INTO cards (card_foil, card_vendor_link, card_available, card_price, card_condition_fk, card_fk, card_langue_fk, card_vendor_fk) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)"""
+
+            vendor = ""
+
+            for item in self.items_to_add:
+                is_foil = item["card_foil"]
+                card_vendor_link = item["card_vendor_link"]
+                is_available = item["card_available"]
+                price = item["card_price"]
+                condition_id = item["card_condition_fk"].condition_id
+                card_fk = item["card_fk"].card_info_id
+                card_langue_fk= item["card_langue_fk"].language_id
+                card_vendor_fk = item["card_vendor_fk"].vendor_id
+
+                vendor = item['card_vendor_fk'].vendor_name
+
+                self.reconnect()
+                self.cur.execute(add_query, (
+                    is_foil,
+                    card_vendor_link,
+                    is_available,
+                    price,
+                    condition_id,
+                    card_fk,
+                    card_langue_fk,
+                    card_vendor_fk,
+                ))
+
+
+            self.conn.commit()
+            self.items_to_add.clear()
+            print("-"*50)
+            print(f"ADD : GOOD - {vendor}")
+            print("-"*50)
+
+        except mysql.connector.Error as e:
+            self.conn.rollback()
+            print("*"*100)
+            print(f"Error during bulk add: {e}")
+            print("*"*100)
+
     def close_spider(self, spider):
-        ## Close cursor & connection to database 
+        if len(self.items_to_update) > 0:
+            self.items_is_update += len(self.items_to_update)
+            self.bulk_update()
+        if len(self.items_to_add) > 0:
+            self.bulk_add()
         self.cur.close()
         self.conn.close()
+
+        print("*"*100)
+        print("Work done !!")
+        print("*"*100)
