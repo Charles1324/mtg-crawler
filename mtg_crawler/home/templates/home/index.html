@@ -71,10 +71,10 @@
 
                         {% if page_obj.has_previous %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">prev</a>
+                                <a class="page-link" href="{{ prev }}">prev</a>
                             </li>
                             <li class="page-item">
-                                <a class="page-link" href="?page=1">1</a>
+                                <a class="page-link" href="{% url 'home_page' %}?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page=1">1</a>
                             </li>
                         {% else %}
                             <li class="page-item disabled">
@@ -96,10 +96,10 @@
 
                         {% if page_obj.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-disabled="true">{{ page_obj.paginator.num_pages }}</a>
+                                <a class="page-link" href="{% url 'home_page' %}?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.paginator.num_pages }}" aria-disabled="true">{{ page_obj.paginator.num_pages }}</a>
                             </li>
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">next</a>
+                                <a class="page-link" href="{{ next }}">next</a>
                             </li>
                         {% else %}
                             <li class="page-item disabled">

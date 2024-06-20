@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404
 import os
 import django
 import sys
-sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
+sys.path.append("/home/SpiderKing1324/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
@@ -17,12 +17,14 @@ def extract_card_name_and_set(card):
     card_set_full_name = ""
     to_remove = ""
 
-    
+
     try:
         collector_number = card["variants"][0]["sku"].split("-")[1]
+        if collector_number.find("//"):
+            collector_number = collector_number.split('//')[0]
     except:
         collector_number = 999999999999
-        
+
     # Trouver le nom de l'ensemble entre '[' et ']'
     start_index = card_title.find("[") + 1
     end_index = card_title.find("]")
@@ -42,9 +44,9 @@ def extract_card_name_and_set(card):
         card_fk = CardsInfosItem.django_model.objects.filter(card_info_name=card_name, card_info_set_fk=set_fk.set_id, card_info_collectors_number=collector_number).first()
         return card_fk
     except Exception as ex:
-        print("*"*100)
-        print(ex)
-        print("*"*100)
+
+        return None
+
 
     return None
 

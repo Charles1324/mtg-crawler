@@ -23,7 +23,7 @@ dotenv.load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env()
-environ.Env.read_env(env_file=str(BASE_DIR / "blog" / ".env"))
+environ.Env.read_env(env_file=str(BASE_DIR / "mtg_crawler" / ".env"))
 
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True

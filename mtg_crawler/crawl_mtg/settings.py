@@ -3,7 +3,7 @@ import sys
 import django
 
 # Django Integration
-sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
+sys.path.append("/home/SpiderKing1324/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
@@ -29,7 +29,7 @@ NEWSPIDER_MODULE = "crawl_mtg.spiders"
 ROBOTSTXT_OBEY = True
 
 # Configure maximum concurrent requests performed by Scrapy (default: 16)
-#CONCURRENT_REQUESTS = 32
+CONCURRENT_REQUESTS = 32
 
 # Configure a delay for requests for the same website (default: 0)
 # See https://docs.scrapy.org/en/latest/topics/settings.html#download-delay

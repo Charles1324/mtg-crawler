@@ -22,7 +22,7 @@ def determine_color(colors):
     if number_colors == 0:
         return 6
 
-    
+
     for color in all_colors:
         if colors == color.color_abbreviation.split(","):
             return color.color_id
@@ -31,11 +31,11 @@ def determine_color(colors):
 
 def determine_set(set_abv=None, set_name=None):
     all_sets = CardsSets.objects.all()
-    
+
     for card_set in all_sets:
         if card_set.set_abbreviation.lower() == set_abv.lower() and card_set.set_full_name.lower() == set_name.lower():
             return card_set.set_id
-        
+
     return None
 
 def determine_rarity(rarity_card):
@@ -44,7 +44,7 @@ def determine_rarity(rarity_card):
     for c_rarity in all_rarity:
         if c_rarity.rarity.lower() == rarity_card.lower():
             return c_rarity.rarity_id
-        
+
     return None
 
 def modal_dfc_card(card):
@@ -81,7 +81,7 @@ def get_card_info(card, card_layout, info_to_get):
             return card_faces[0].get("artist")
         else:
             return str(card_faces[0].get(info_to_get)) + " // " + str(card_faces[1].get(info_to_get))
-        
+
     elif card_layout == "double_faced_token":
         card_faces = card["card_faces"]
         if info_to_get == "image":
@@ -95,7 +95,7 @@ def get_card_info(card, card_layout, info_to_get):
             return card_faces[0].get("artist")
         else:
             return str(card_faces[0].get(info_to_get)) + " // " + str(card_faces[1].get(info_to_get))
-        
+
     elif card_layout == "reversible_card":
         card_faces = card["card_faces"]
         if info_to_get == "image":
@@ -109,7 +109,7 @@ def get_card_info(card, card_layout, info_to_get):
             return card_faces[0].get("artist")
         else:
             return str(card_faces[0].get(info_to_get)) + " // " + str(card_faces[1].get(info_to_get))
-        
+
     elif card_layout == "split":
         card_faces = card["card_faces"]
         if info_to_get == "image":
@@ -118,7 +118,7 @@ def get_card_info(card, card_layout, info_to_get):
             return card_faces[0].get("artist")
         else:
             return str(card_faces[0].get(info_to_get)) + " // " + str(card_faces[1].get(info_to_get))
-        
+
     elif card_layout == "flip":
         card_faces = card["card_faces"]
         if info_to_get == "image":
@@ -127,7 +127,7 @@ def get_card_info(card, card_layout, info_to_get):
             return card_faces[0].get("artist")
         else:
             return str(card_faces[0].get(info_to_get)) + " // " + str(card_faces[1].get(info_to_get))
-        
+
     elif card_layout == "transform":
         card_faces = card["card_faces"]
         if info_to_get == "image":
@@ -139,7 +139,7 @@ def get_card_info(card, card_layout, info_to_get):
             return card_faces[0].get("artist")
         else:
             return str(card_faces[0].get(info_to_get)) + " // " + str(card_faces[1].get(info_to_get))
-        
+
     elif card_layout == "adventure":
         card_faces = card["card_faces"]
         if info_to_get == "image":
@@ -148,7 +148,7 @@ def get_card_info(card, card_layout, info_to_get):
             return str(card_faces[0].get(info_to_get)) + " // " + str(card_faces[1].get(info_to_get))
         else:
             return card.get(info_to_get)
-        
+
     else:
         if info_to_get == "image":
             return card.get("image_uris", {}).get("border_crop")
@@ -175,7 +175,11 @@ def create_card_model(card_info, card_layout):
 def error(card, ex):
     print(f"This card is a problem :: {card}")
     print(f"Exeption is :: {ex}")
-    
+
+
+def clear_session(request):
+    request.session.clear()
+    return redirect("home_page")
 
 
 def home(request):
@@ -185,15 +189,18 @@ def home(request):
     page_obj.number
     page_obj.paginator.num_pages
 
-    next_page, prev_page = FindAllUniqueCard.paginator_management(page_obj)
+    next_page, next, prev_page, prev = FindAllUniqueCard.paginator_management(page_obj)
 
     data = {
         "page_obj": page_obj,
         "all_cards": all_cards,
         "next_page": next_page,
-        "prev_page": prev_page
-    } 
+        "next": next,
+        "prev_page": prev_page,
+        "prev": prev,
+    }
     return render(request, "home/index.html", data)
+
 
 def search(request):
     if request.method == "POST":
@@ -202,7 +209,12 @@ def search(request):
             card_name = "empty name"
     else:
         card_name = "empty name"
-    return redirect("search", card_name)
+
+    try:
+        return redirect("search", card_name)
+    except:
+        return redirect("home_page")
+
 
 def search_card(request, card_name):
     no_card_found = False
@@ -211,7 +223,7 @@ def search_card(request, card_name):
 
     all_cards, page_obj = FindAllUniqueCard.find(request.GET.get("page", 1), cards)
 
-    next_page, prev_page = FindAllUniqueCard.paginator_management(page_obj)
+    next_page, next, prev_page, prev = FindAllUniqueCard.paginator_management(page_obj)
 
     if all_cards == []:
         no_card_found = True
@@ -221,12 +233,14 @@ def search_card(request, card_name):
         "page_obj": page_obj,
         "all_cards": all_cards,
         "next_page": next_page,
+        "next": next,
         "prev_page": prev_page,
+        "prev": prev,
         "no_card_found": no_card_found
-    } 
+    }
 
     return render(request, "home/index.html", data)
- 
+
 def card_detail(request, card_id):
     card = Cards.objects.get(card_id=card_id)
     all_same_cards = Cards.objects.filter(card_fk=card.card_fk)
@@ -282,7 +296,7 @@ def card_detail(request, card_id):
 
 
 def contact(request):
-    
+
     if request.method == "POST":
         contactEmail = request.POST["email"]
         contactSubject = request.POST["subjet"]
@@ -304,6 +318,10 @@ def contact(request):
         return redirect("home_page")
 
     return render(request, "home/contact.html")
+
+
+def update(request):
+    return render(request, "home/update.html")
 
 
 def import_cards_info(request):
@@ -396,7 +414,7 @@ def import_sets(request):
 
     if response.status_code == 200:
         datas = response.json()
-    
+
         # Traiter les données récupérées
         for element in datas["data"]:
             if not CardsSets.objects.filter(set_abbreviation=element["code"].lower(), set_full_name=element["name"].lower()):
@@ -406,7 +424,7 @@ def import_sets(request):
                     set_abbreviation = element["code"].lower()
                 )
                 cards_sets.save()
-    
+
 
 
 

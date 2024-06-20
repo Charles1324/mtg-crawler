@@ -1,4 +1,4 @@
-import asyncio
+import logging
 from twisted.internet import reactor
 from scrapy.crawler import CrawlerProcess
 from scrapy.utils.log import configure_logging
@@ -17,6 +17,16 @@ from spiders.le_chevalier_spider import LeChevalierSpider
 from spiders.le_coin_du_jeu_spider import LeCoinDuJeuSpider
 from spiders.multizone_spider import MultizoneSpider
 from spiders.silver_goblin_spider import SilverGoblinSpider
+from spiders.gamezilla_spider import GamezillaSpider
+from spiders.house_of_the_cards_spider import HouseOfTheCardsSpider
+from spiders.north_of_exile_games_spider import NorthOfExileGamesSpider
+from spiders.red_dragon_spider import RedDragonSpider
+from spiders.the_mythic_store_spider import TheMythicStoreSpider
+from spiders.three_dragons_spider import ThreeDragonsSpider
+from spiders.vortex_games_spider import VortexGamesSpider
+
+logging.getLogger('scrapy').setLevel(logging.WARNING)
+logging.getLogger('scrapy').propagate = False
 
 install_reactor("twisted.internet.asyncioreactor.AsyncioSelectorReactor")
 
@@ -37,6 +47,13 @@ process.crawl(LeChevalierSpider)
 process.crawl(LeCoinDuJeuSpider)
 process.crawl(MultizoneSpider)
 process.crawl(SilverGoblinSpider)
+#process.crawl(GamezillaSpider)
+process.crawl(HouseOfTheCardsSpider)
+process.crawl(NorthOfExileGamesSpider)
+process.crawl(RedDragonSpider)
+process.crawl(TheMythicStoreSpider)
+process.crawl(ThreeDragonsSpider)
+process.crawl(VortexGamesSpider)
 
 
 # Wordpress spider
