@@ -1,23 +1,29 @@
+import requests
+
+from .models import *
+
+
+
 def determine_color(colors):
     all_colors = CardsColors.objects.all()
     number_colors = len(colors)
 
     if number_colors == 0:
-        return 6
+        return CardsColors.objects.get(color_id=6)
 
 
     for color in all_colors:
         if colors == color.color_abbreviation.split(","):
-            return color.color_id
+            return color
 
-    return 6
+    return CardsColors.objects.get(color_id=6)
 
 def determine_set(set_abv=None, set_name=None):
     all_sets = CardsSets.objects.all()
 
     for card_set in all_sets:
         if card_set.set_abbreviation.lower() == set_abv.lower() and card_set.set_full_name.lower() == set_name.lower():
-            return card_set.set_id
+            return card_set
 
     return None
 
@@ -26,7 +32,7 @@ def determine_rarity(rarity_card):
 
     for c_rarity in all_rarity:
         if c_rarity.rarity.lower() == rarity_card.lower():
-            return c_rarity.rarity_id
+            return c_rarity
 
     return None
 
@@ -158,3 +164,10 @@ def create_card_model(card_info, card_layout):
 def error(card, ex):
     print(f"This card is a problem :: {card}")
     print(f"Exeption is :: {ex}")
+
+
+def import_new_card():
+    set_abrv = "acr" # Changer l'abrv du set ici
+    response = requests.get(f"https://api.scryfall.com/cards/search?q=set:{set_abrv}")
+
+    print(response)

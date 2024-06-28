@@ -1,10 +1,9 @@
 from django.shortcuts import get_object_or_404
-from asgiref.sync import sync_to_async
 
 import os
 import django
 import sys
-sys.path.append("C:\Users\charl\OneDrive\Bureau\mtg-crawler\mtg_crawler")
+sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
@@ -48,6 +47,8 @@ def card_condition(card_title):
             condition = all_condition[3]
         case "Damage":
             condition = all_condition[4]
+        case _:
+            condition = all_condition[0]
 
 
     card_condition_fk = get_object_or_404(CardsConditionsItem.django_model, condition=condition)

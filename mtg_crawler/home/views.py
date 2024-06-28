@@ -1,4 +1,3 @@
-import datetime
 import json
 from django.conf import settings
 from django.core.mail import send_mail
@@ -20,22 +19,10 @@ def clear_session(request):
 
 
 def home(request):
-
-    all_cards, page_obj = FindAllUniqueCard.find(request.GET.get("page"))
-
-    page_obj.number
-    page_obj.paginator.num_pages
-
-    next_page, next, prev_page, prev = FindAllUniqueCard.paginator_management(page_obj)
-
     data = {
-        "page_obj": page_obj,
-        "all_cards": all_cards,
-        "next_page": next_page,
-        "next": next,
-        "prev_page": prev_page,
-        "prev": prev,
+        "home_page" : True
     }
+
     return render(request, "home/index.html", data)
 
 
@@ -80,7 +67,7 @@ def search_card(request, card_name):
 
 def card_detail(request, card_id):
     card = Cards.objects.get(card_id=card_id)
-    all_same_cards = Cards.objects.filter(card_fk=card.card_fk)
+    all_same_cards = Cards.objects.filter(card_fk=card.card_fk, card_foil=card.card_foil)
     is_available = False
 
     price_to_show = 0
@@ -228,8 +215,10 @@ def import_cards_info(request):
 
 
 def import_new_cards_info(request):
-    with open("../../default-cards.json", 'r', encoding='utf-8') as f:
-        all_cards = json.load(f)
+    set_abrv = "acr" # Changer l'abrv du set ici
+    response = requests.get(f"https://api.scryfall.com/cards/search?q=set:{set_abrv}")
+
+    all_cards = response.json()
 
     card_to_add = []
     count = 0
@@ -237,18 +226,13 @@ def import_new_cards_info(request):
     number_assert_total = int(len(all_cards) / 2000)
     number_assert = 0
 
-    today = datetime.datetime.now()
-    ym = f"{today.year}-06"
-    print(ym)
-
-    for card in all_cards:
+    for card in all_cards["data"]:
         sf_id = card["id"]
         card_name = card['name']
         collect_number = card.get('collector_number', '000')
         layout_models = card['layout']
 
-        if ym in card["released_at"] and layout_models != "art_series" and layout_models != "vanguard":
-            print("Ici")
+        if not CardsInfos.objects.filter(card_info_name=card_name, scryfall_id=sf_id, card_info_collectors_number=collect_number).exists() and layout_models != "art_series" and layout_models != "vanguard":
             card_to_add.append(create_card_model(card, layout_models))
 
             count+=1
@@ -280,14 +264,10 @@ def import_sets(request):
         # Traiter les données récupérées
         for element in datas["data"]:
             if not CardsSets.objects.filter(set_abbreviation=element["code"].lower(), set_full_name=element["name"].lower()):
-                print(element["name"].lower())
                 cards_sets = CardsSets(
                     set_full_name = element["name"].lower(),
                     set_abbreviation = element["code"].lower()
                 )
                 cards_sets.save()
-
-
-
 
     return render(request, "home/index.html")

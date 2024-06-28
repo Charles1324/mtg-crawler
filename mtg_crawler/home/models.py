@@ -83,6 +83,10 @@ class CardsInfos(models.Model):
 class Cards(models.Model):
     card_id = models.AutoField(primary_key=True)
     card_foil = models.IntegerField()
+    card_serialized = models.IntegerField()
+    card_textured = models.IntegerField()
+    card_promo = models.IntegerField()
+    card_prerelease_promo = models.IntegerField()
     card_vendor_link = models.TextField(blank=True, null=True)
     card_available = models.IntegerField()
     card_price = models.FloatField(blank=True, null=True)

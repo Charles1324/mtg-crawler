@@ -18,6 +18,7 @@
 
         
         <div class="container px-4 px-lg-5 mt-5">
+
             <div class="input-group mb-3">
                 <form method="post" action="{% url 'search' %}" class="input-group mb-3">
                     {% csrf_token %}
@@ -27,12 +28,39 @@
                     </div>
                 </form>
             </div>
+            
+            <!-- ---------------------------------------- UPDATE ---------------------------------------- -->
+            {% if home_page %}
+            <section class="space-top space-extra-bottom">
+                <div class="container my-5">
+                    
+                    <div class="d-flex justify-content-center align-items-center">
+                        <div class="text-center">
+                            
+                            <h3 style="color: var(--gold-light);">Last update</h3>
+                            
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">&#x2795; New : Editing the Home Page - 2024/06/27 &#x2795;</h5>
+                                    <p class="card-text">This is only a test but in my opinion it was not necessary to directly display all the magic cards on the home page while MTG Crawler is mainly a tool which is used to find particular cards. In the future, the home page will likely be used to post magic related information, MTG Crawler updates and more. The search bar will remain where it is and will benefit from an update over the coming weeks.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+            </section>
+            {% endif %}
+            <!-- ---------------------------------------- UPDATE ---------------------------------------- -->
+
             <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-3 row-cols-xl-4 justify-content-center">
                 {% if no_card_found %}
                     <div class="d-flex justify-content-center" style="height: 25vh;">
                         <h3>No card was found</h3>  
                     </div>
                 {% endif %}
+
                 {% for card in all_cards %}
                     <div class="col mb-5">
                         <a class="" style="text-decoration: None;" href="/carddetail/{{ card.card_id }}">
@@ -47,7 +75,7 @@
                                 <div class="card-body p-2">
                                     <div class="text-center" style="color: #000;">
                                         <!-- Product name-->
-                                        <h5 class="fw-bolder">{{ card.card_info_name }}</h5>
+                                        <h5 class="fw-bolder">{{ card.card_info_name }} {% if card.is_foil %}(Foil){% endif %}</h5>
                                         <!-- Product price-->
                                         {{ card.card_price|floatformat:2 }}$
                                     </div>
@@ -74,21 +102,23 @@
                                 <a class="page-link" href="{{ prev }}">prev</a>
                             </li>
                             <li class="page-item">
-                                <a class="page-link" href="{% url 'home_page' %}?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page=1">1</a>
+                                <a class="page-link" href="?page=1">1</a>
                             </li>
                         {% else %}
                             <li class="page-item disabled">
-                                <a class="page-link disabled" href="#">previous</a>
+                                <a class="page-link disabled" href="#">prev</a>
                             </li>
                         {% endif %}
-
+                        
                         {% for page in prev_page %}
-                            <li class="page-item"><a class="page-link" href="{{ page.link }}">{{ page.num }}</a></li>
+                        <li class="page-item"><a class="page-link" href="{{ page.link }}">{{ page.num }}</a></li>
                         {% endfor %}
-
-                        <li class="page-item active">
-                            <a class="page-link" href="#">{{ page_obj.number }}<span class="sr-only"></span></a>
-                        </li>
+                        
+                        {% if page_obj.number %}
+                            <li class="page-item active">
+                                <a class="page-link" href="#">{{ page_obj.number }}<span class="sr-only"></span></a>
+                            </li>
+                        {% endif %}
                         
                         {% for page in next_page %}
                             <li class="page-item"><a class="page-link" href="{{ page.link }}">{{ page.num }}</a></li>
@@ -96,7 +126,7 @@
 
                         {% if page_obj.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="{% url 'home_page' %}?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.paginator.num_pages }}" aria-disabled="true">{{ page_obj.paginator.num_pages }}</a>
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-disabled="true">{{ page_obj.paginator.num_pages }}</a>
                             </li>
                             <li class="page-item">
                                 <a class="page-link" href="{{ next }}">next</a>
