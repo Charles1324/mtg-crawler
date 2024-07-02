@@ -67,17 +67,22 @@ def search_card(request, card_name):
 
 def card_detail(request, card_id):
     card = Cards.objects.get(card_id=card_id)
-    all_same_cards = Cards.objects.filter(card_fk=card.card_fk, card_foil=card.card_foil)
+    all_same_cards = Cards.objects.filter(card_fk=card.card_fk, card_foil=card.card_foil).order_by("card_price")
     is_available = False
 
     price_to_show = 0
+    first_price = 0
     condition_to_show = ""
+    first_condition = ""
     set_to_show = card.card_fk.card_info_set_fk.set_full_name
     rarity_to_show = card.card_fk.card_info_rarity_fk.rarity
     vendors = {}
-
+    is_foil = card.card_foil
 
     for info in all_same_cards:
+        if first_price == 0 and first_condition == "":
+            first_price = info.card_price
+            first_condition = info.card_condition_fk.condition
         if info.card_available and not is_available:
             is_available = True
             price_to_show = info.card_price
@@ -103,8 +108,22 @@ def card_detail(request, card_id):
 
 
     if price_to_show == 0 and condition_to_show == "":
-        price_to_show = card.card_price
-        condition_to_show = card.card_condition_fk.condition
+        price_to_show = first_price
+        condition_to_show = first_condition
+
+    def add_in_title(card):
+        if card.card_textured:
+            return "(Textured Foil)"
+        elif card.card_serialized:
+            return "(Serialized)"
+        elif card.card_promo:
+            return "(Promo Pack)"
+        elif card.card_prerelease_promo:
+            return "(Prerelease Promo)" 
+        elif card.card_foil:
+            return "(Foil)"
+        
+        return False
 
     data = {
         "card" : card,
@@ -115,6 +134,8 @@ def card_detail(request, card_id):
         "condition_to_show" : condition_to_show,
         "set_to_show" : set_to_show.title(),
         "rarity_to_show" : rarity_to_show,
+        "is_foil" : is_foil,
+        "add_in_title" : add_in_title(card),
     }
     return render(request, "home/card_detail.html", data)
 

@@ -66,16 +66,18 @@
                         <a class="" style="text-decoration: None;" href="/carddetail/{{ card.card_id }}">
                             <div class="card h-100 pt-3 px-3">
                                 <!-- Sale badge-->
-                                <div class="badge bg-{% if card.is_available %}success{% else %}danger{% endif %} text-white position-absolute" style="top: 1.75rem; right: 0.5rem;">{% if card.is_available %}<i class="bi bi-check-lg" title="In Stock"></i>{% else %}<i class="bi bi-x-lg" title="Out of Stock"></i>{% endif %}</div>
+                                <div class="badge bg-{% if card.is_available %}success{% else %}danger{% endif %} text-white position-absolute" style="top: 1.75rem; right: 0.5rem; z-index: 2;">{% if card.is_available %}<i class="bi bi-check-lg" title="In Stock"></i>{% else %}<i class="bi bi-x-lg" title="Out of Stock"></i>{% endif %}</div>
                                 <!-- Product image-->
-                                <div>
-                                    <img class="card-img-top" style="border-radius: 0.25rem;" src="{{ card.card_image }}" alt="{{ card.card_info_name }}" />
+                                <div class="{% if card.is_foil %}is-foil{% endif %}">
+                                    <div class="{% if card.is_foil %}element-foil-index{% endif %}" style="position: relative;">
+                                        <img class="card-img-top" style="border-radius: 0.25rem;" src="{{ card.card_image }}" alt="{{ card.card_info_name }}" />
+                                    </div>
                                 </div>
                                 <!-- Product details-->
                                 <div class="card-body p-2">
                                     <div class="text-center" style="color: #000;">
                                         <!-- Product name-->
-                                        <h5 class="fw-bolder">{{ card.card_info_name }} {% if card.is_foil %}(Foil){% endif %}</h5>
+                                        <h5 class="fw-bolder" style="font-size: 17px;">{{ card.card_info_name }}{% if card.add_in_title %} {{ card.add_in_title }}{% endif %}</h5>
                                         <!-- Product price-->
                                         {{ card.card_price|floatformat:2 }}$
                                     </div>

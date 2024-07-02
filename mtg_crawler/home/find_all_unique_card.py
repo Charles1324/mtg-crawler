@@ -39,18 +39,36 @@ class FindAllUniqueCard():
                 return False
             
         def price_average(card, is_foil):
-            cards = Cards.objects.filter(card_fk=card.card_fk, card_foil=is_foil)
-            price_avr = 0
-            price_som = 0
-            prices = []
+            cards = Cards.objects.filter(card_fk=card.card_fk, card_foil=is_foil).order_by("card_price")
+
+            lower_price = 0
+            first_price = 0
 
             for card in cards:
-                price_som += card.card_price
-                prices.append(card.card_price)
-
-            price_avr = price_som / len(prices)
+                if first_price == 0:
+                    first_price = card.card_price
+                if card.card_available:
+                    lower_price = card.card_price
+                    break
             
-            return price_avr
+            if lower_price == 0:
+                lower_price = first_price
+            
+            return lower_price
+        
+        def add_in_title(card):
+            if card.card_textured:
+                return "(Textured Foil)"
+            elif card.card_serialized:
+                return "(Serialized)"
+            elif card.card_promo:
+                return "(Promo Pack)"
+            elif card.card_prerelease_promo:
+                return "(Prerelease Promo)" 
+            elif card.card_foil:
+                return "(Foil)"
+            
+            return False
 
         # Parcours des cartes pour les regrouper par leur identifiant unique
         for card_db in cards_db:
@@ -64,6 +82,7 @@ class FindAllUniqueCard():
                     "card_price": price_average(card_db, card_db.card_foil),
                     "card_image": card_db.card_fk.card_info_image,
                     "is_foil": card_db.card_foil,
+                    "add_in_title": add_in_title(card_db),
                     "is_available": check_is_available(card_db, card_db.card_foil)  # Ajout du champ de disponibilité
                 }
 
@@ -81,30 +100,14 @@ class FindAllUniqueCard():
         next_page = []
         prev_page = []
 
-
-        session = request.session if request else None
-
-        if request and request.method == 'GET':
-            session['filter_data'] = request.GET
-
-        try:
-            next = "?card_name=" + session['filter_data']["card_name"] + "&price_min=" + session['filter_data']["price_min"] + "&price_max=" + session['filter_data']["price_max"] + "&color=" + session['filter_data']["color"] + "&set_name=" + session['filter_data']["set_name"] + "&type=" + session['filter_data']["type"] + "&cost=" + session['filter_data']["cost"] + "&power=" + session['filter_data']["power"] + "&toughness=" + session['filter_data']["toughness"] + "&page=" + str(page_num + 1)
-        except:
-            next = "?page=" + str(page_num + 1)
-
-        try:
-            prev =  "?card_name=" + session['filter_data']["card_name"] + "&price_min=" + session['filter_data']["price_min"] + "&price_max=" + session['filter_data']["price_max"] + "&color=" + session['filter_data']["color"] + "&set_name=" + session['filter_data']["set_name"] + "&type=" + session['filter_data']["type"] + "&cost=" + session['filter_data']["cost"] + "&power=" + session['filter_data']["power"] + "&toughness=" + session['filter_data']["toughness"] + "&page=" + str(page_num - 1)
-        except:
-            prev = "?page=" + str(page_num - 1)
+        next = "?page=" + str(page_num + 1)
+        prev = "?page=" + str(page_num - 1)
 
         while(more_next_paginator):
             if page_num >= page_obj.paginator.num_pages - 1:
                 more_next_paginator = False
             else:
-                try:
-                    next_page.append({"link" : "?card_name=" + session['filter_data']["card_name"] + "&price_min=" + session['filter_data']["price_min"] + "&price_max=" + session['filter_data']["price_max"] + "&color=" + session['filter_data']["color"] + "&set_name=" + session['filter_data']["set_name"] + "&type=" + session['filter_data']["type"] + "&cost=" + session['filter_data']["cost"] + "&power=" + session['filter_data']["power"] + "&toughness=" + session['filter_data']["toughness"] + "&page=" + str(page_num + 1), "num" : page_num + 1})
-                except:
-                    next_page.append({"link" : "?page=" + str(page_num + 1), "num" : page_num + 1})
+                next_page.append({"link" : "?page=" + str(page_num + 1), "num" : page_num + 1})
                 page_num+=1
                 num_page+=1
 
@@ -119,10 +122,7 @@ class FindAllUniqueCard():
                 more_prev_paginator = False
                 prev_page.reverse()
             else:
-                try:
-                    prev_page.append({"link" : "?card_name=" + session['filter_data']["card_name"] + "&price_min=" + session['filter_data']["price_min"] + "&price_max=" + session['filter_data']["price_max"] + "&color=" + session['filter_data']["color"] + "&set_name=" + session['filter_data']["set_name"] + "&type=" + session['filter_data']["type"] + "&cost=" + session['filter_data']["cost"] + "&power=" + session['filter_data']["power"] + "&toughness=" + session['filter_data']["toughness"] + "&page=" + str(page_num - 1), "num" : page_num - 1})
-                except:
-                    prev_page.append({"link" : "?page=" + str(page_num - 1), "num" : page_num - 1})
+                prev_page.append({"link" : "?page=" + str(page_num - 1), "num" : page_num - 1})
                 page_num-=1
                 num_page+=1
                 

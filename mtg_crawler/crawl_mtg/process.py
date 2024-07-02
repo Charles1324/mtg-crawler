@@ -37,8 +37,8 @@ process = CrawlerProcess(settings)
 
 # Shopify spider
 process.crawl(LaCrypteSpider)
-process.crawl(AbyssGameStoreSpider)
-# await runner.crawl(BoutiqueAwesomeSpider)
+# process.crawl(AbyssGameStoreSpider)
+# # await runner.crawl(BoutiqueAwesomeSpider)
 # process.crawl(CardCasterSpider)
 # process.crawl(CartesLeoSpider)
 # process.crawl(EtbSpider)
