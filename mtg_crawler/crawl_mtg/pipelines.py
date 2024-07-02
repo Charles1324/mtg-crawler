@@ -45,15 +45,15 @@ class CrawlMtgPipeline(object):
     def prepare_statements(self):
         # Preparing the SELECT statement
         self.select_query = """
-            SELECT card_id, card_condition_fk, card_price, card_available 
-            FROM cards 
-            WHERE card_fk = %s 
-            AND card_vendor_fk = %s 
-            AND card_langue_fk = %s 
-            AND card_foil = %s 
-            AND card_serialized = %s 
-            AND card_textured = %s 
-            AND card_promo = %s 
+            SELECT card_id, card_condition_fk, card_price, card_available
+            FROM cards
+            WHERE card_fk = %s
+            AND card_vendor_fk = %s
+            AND card_langue_fk = %s
+            AND card_foil = %s
+            AND card_serialized = %s
+            AND card_textured = %s
+            AND card_promo = %s
             AND card_prerelease_promo = %s
         """
 
@@ -205,4 +205,242 @@ class CrawlMtgPipeline(object):
 
         print("*"*100)
         print("Work done !!")
+        print("*"*100)
+
+
+class CrawlScryfallCardPipeline(object):
+
+    def __init__(self):
+        self.connect()
+        self.prepare_statements()
+
+    def connect(self):
+        try:
+            self.conn = mysql.connector.connect(
+                host = "localhost",
+                user = "root",
+                database = "mtg_crawler"
+            )
+
+            self.cur = self.conn.cursor(buffered=True)
+
+            self.items_to_add = []
+            self.items_is_add = 0
+            self.num_bulk = 500
+        except Exception as e:
+            print(f"Error connecting to MySQL: {e}")
+
+    def reconnect(self):
+        try:
+            self.conn.ping(reconnect=True, attempts=3, delay=5)
+        except InterfaceError as e:
+            print(f"Reconnecting to MySQL: {e}")
+            self.connect()
+        except Error as e:
+            print(f"Error pinging MySQL: {e}")
+            self.connect()
+
+    def prepare_statements(self):
+        # Preparing the SELECT statement
+        self.select_query = """
+            SELECT card_info_id
+            FROM cards_infos
+            WHERE scryfall_id = %s
+            AND card_info_name = %s
+            AND card_info_collectors_number = %s
+        """
+
+    def process_item(self, item, spider):
+        try:
+            self.reconnect()
+            self.cur.execute(self.select_query, (
+                item['scryfall_id'],
+                item['card_info_name'],
+                item['card_info_collectors_number'],
+            ))
+            result = self.cur.fetchone()
+        except Exception as e:
+            spider.logger.error(f"Error processing item: {e}")
+            return item
+
+        if not result:
+            self.items_to_add.append(item)
+
+            if len(self.items_to_add) >= self.num_bulk:
+                self.items_is_add += len(self.items_to_add)
+                self.bulk_add()
+        else:
+            print(result)
+
+        return item
+
+    def bulk_add(self):
+        if not self.items_to_add:
+            return
+
+        try:
+            add_query = """INSERT INTO cards_infos (scryfall_id, card_info_name, card_info_image, card_info_cost, card_info_text, card_info_power, card_info_toughness, card_info_type, card_info_artist, card_info_collectors_number, card_info_color_fk, card_info_rarity_fk, card_info_set_fk) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"""
+
+            for item in self.items_to_add:
+                scryfall_id = item['scryfall_id']
+                card_name = item['card_info_name']
+                image = item['card_info_image']
+                cmc = item['card_info_cost']
+                text = item['card_info_text']
+                power = item['card_info_power']
+                toughness = item['card_info_toughness']
+                type = item['card_info_type']
+                artist = item['card_info_artist']
+                collector_number = item['card_info_collectors_number']
+                color_fk = item['card_info_color_fk'].color_id
+                rarity_fk = item['card_info_rarity_fk'].rarity_id
+                set_fk = item['card_info_set_fk'].set_id
+
+                self.reconnect()
+                self.cur.execute(add_query, (
+                    scryfall_id,
+                    card_name,
+                    image,
+                    cmc,
+                    text,
+                    power,
+                    toughness,
+                    type,
+                    artist,
+                    collector_number,
+                    color_fk,
+                    rarity_fk,
+                    set_fk,
+                ))
+
+
+            self.conn.commit()
+            self.items_to_add.clear()
+            print("-"*50)
+            print(f"ADD : GOOD - {self.items_is_add}")
+            print("-"*50)
+
+        except mysql.connector.Error as e:
+            self.conn.rollback()
+            print("*"*100)
+            print(f"Error during bulk add: {e}")
+            print("*"*100)
+
+    def close_spider(self, spider):
+        if len(self.items_to_add) > 0:
+            self.items_is_add += len(self.items_to_add)
+            self.bulk_add()
+            
+        self.cur.close()
+        self.conn.close()
+
+        print("*"*100)
+        print("Work done SCRYFALL CARDS !!")
+        print("*"*100)
+
+
+class CrawlScryfallSetPipeline(object):
+
+    def __init__(self):
+        self.connect()
+        self.prepare_statements()
+
+    def connect(self):
+        try:
+            self.conn = mysql.connector.connect(
+                host = "localhost",
+                user = "root",
+                database = "mtg_crawler"
+            )
+
+            self.cur = self.conn.cursor(buffered=True)
+
+            self.items_to_add = []
+            self.items_is_add = 0
+            self.num_bulk = 500
+        except Exception as e:
+            print(f"Error connecting to MySQL: {e}")
+
+    def reconnect(self):
+        try:
+            self.conn.ping(reconnect=True, attempts=3, delay=5)
+        except InterfaceError as e:
+            print(f"Reconnecting to MySQL: {e}")
+            self.connect()
+        except Error as e:
+            print(f"Error pinging MySQL: {e}")
+            self.connect()
+
+    def prepare_statements(self):
+        # Preparing the SELECT statement
+        self.select_query = """
+            SELECT set_id
+            FROM cards_sets
+            WHERE set_abbreviation = %s
+            AND set_full_name = %s
+        """
+
+    def process_item(self, item, spider):
+        try:
+            self.reconnect()
+            self.cur.execute(self.select_query, (
+                item['set_abbreviation'],
+                item['set_full_name'],
+            ))
+            result = self.cur.fetchone()
+        except Exception as e:
+            spider.logger.error(f"Error processing item: {e}")
+            return item
+
+        if not result:
+            self.items_to_add.append(item)
+
+            if len(self.items_to_add) >= self.num_bulk:
+                self.items_is_add += len(self.items_to_add)
+                self.bulk_add()
+        else:
+            print(result)
+
+        return item
+
+    def bulk_add(self):
+        if not self.items_to_add:
+            return
+
+        try:
+            add_query = """INSERT INTO cards_sets (set_abbreviation, set_full_name) VALUES (%s,%s)"""
+
+            for item in self.items_to_add:
+                set_abbreviation = item['set_abbreviation']
+                set_full_name = item['set_full_name']
+
+                self.reconnect()
+                self.cur.execute(add_query, (
+                    set_abbreviation,
+                    set_full_name,
+                ))
+
+
+            self.conn.commit()
+            self.items_to_add.clear()
+            print("-"*50)
+            print(f"ADD : GOOD - {self.items_is_add}")
+            print("-"*50)
+
+        except mysql.connector.Error as e:
+            self.conn.rollback()
+            print("*"*100)
+            print(f"Error during bulk add: {e}")
+            print("*"*100)
+
+    def close_spider(self, spider):
+        if len(self.items_to_add) > 0:
+            self.items_is_add += len(self.items_to_add)
+            self.bulk_add()
+            
+        self.cur.close()
+        self.conn.close()
+
+        print("*"*100)
+        print("Work done SCRYFALL SETS !!")
         print("*"*100)

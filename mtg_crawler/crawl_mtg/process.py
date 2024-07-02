@@ -25,6 +25,9 @@ from spiders.the_mythic_store_spider import TheMythicStoreSpider
 from spiders.three_dragons_spider import ThreeDragonsSpider
 from spiders.vortex_games_spider import VortexGamesSpider
 
+from spiders.scryfall_spider import ScryfallCardsSpider
+from spiders.scryfall_spider import ScryfallSetsSpider
+
 logging.getLogger('scrapy').setLevel(logging.WARNING)
 logging.getLogger('scrapy').propagate = False
 
@@ -36,7 +39,7 @@ settings = get_project_settings()
 process = CrawlerProcess(settings)
 
 # Shopify spider
-process.crawl(LaCrypteSpider)
+# process.crawl(LaCrypteSpider)
 # process.crawl(AbyssGameStoreSpider)
 # # await runner.crawl(BoutiqueAwesomeSpider)
 # process.crawl(CardCasterSpider)
@@ -54,6 +57,9 @@ process.crawl(LaCrypteSpider)
 # process.crawl(TheMythicStoreSpider)
 # process.crawl(ThreeDragonsSpider)
 # process.crawl(VortexGamesSpider)
+
+process.crawl(ScryfallCardsSpider)
+process.crawl(ScryfallSetsSpider)
 
 
 # Wordpress spider

@@ -53,7 +53,6 @@ class ShopifySpider(scrapy.Spider):
 
 
     def parse(self, response):
-        self.logger.info(f'RESPONSE: {response.text}')
         cards = json.loads(response.text)['products']
 
         for card in cards:
