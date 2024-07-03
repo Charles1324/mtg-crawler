@@ -9,3 +9,6 @@ class ThreeDragonsSpider(ShopifySpider):
     start_urls = [
         "https://www.3dragons.ca/products.json?limit=200"
     ]
+
+    vendor = "Wizards of the Coast"
+    product_type = "MTG Singles"

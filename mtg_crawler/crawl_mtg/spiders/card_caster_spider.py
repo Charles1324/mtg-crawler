@@ -9,3 +9,6 @@ class CardCasterSpider(ShopifySpider):
     start_urls = [
         "https://cardcastergames.com/products.json?limit=200"
     ]
+
+    vendor = "Magic: The Gathering"
+    product_type = "MTG Single"

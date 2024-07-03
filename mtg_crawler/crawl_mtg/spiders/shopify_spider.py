@@ -56,7 +56,7 @@ class ShopifySpider(scrapy.Spider):
         cards = json.loads(response.text)['products']
 
         for card in cards:
-            if card["vendor"] == "Magic: The Gathering" and card["product_type"] == "MTG Single":
+            if card["vendor"] == self.vendor and card["product_type"] == self.product_type:
                 card_info, card_serialized, card_promo, card_prerelease_promo = extract_card_name_and_set(card)
 
                 if card_info:

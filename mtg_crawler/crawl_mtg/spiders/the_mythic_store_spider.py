@@ -9,3 +9,6 @@ class TheMythicStoreSpider(ShopifySpider):
     start_urls = [
         "https://themythicstore.com/products.json?limit=200"
     ]
+
+    vendor = "Magic: The Gathering"
+    product_type = "MTG Single"

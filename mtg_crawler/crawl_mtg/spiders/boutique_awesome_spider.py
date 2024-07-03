@@ -9,3 +9,6 @@ class BoutiqueAwesomeSpider(ShopifySpider):
     start_urls = [
         "https://www.boutiqueawesome.com/products.json?limit=200"
     ]
+
+    vendor = "Magic: The Gathering"
+    product_type = "MTG Single"

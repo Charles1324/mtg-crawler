@@ -9,3 +9,6 @@ class GamezillaSpider(ShopifySpider):
     start_urls = [
         "https://gamezilla.ca/products.json?limit=200"
     ]
+
+    vendor = "Magic: The Gathering"
+    product_type = "MTG Single"

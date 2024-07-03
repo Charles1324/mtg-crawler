@@ -9,3 +9,6 @@ class HouseOfTheCardsSpider(ShopifySpider):
     start_urls = [
         "https://houseofcards.ca/products.json?limit=200"
     ]
+
+    vendor = "Magic: The Gathering"
+    product_type = "MTG Single"

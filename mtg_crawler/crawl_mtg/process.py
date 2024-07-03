@@ -55,11 +55,11 @@ process = CrawlerProcess(settings)
 # process.crawl(NorthOfExileGamesSpider)
 # process.crawl(RedDragonSpider)
 # process.crawl(TheMythicStoreSpider)
-# process.crawl(ThreeDragonsSpider)
+process.crawl(ThreeDragonsSpider)
 # process.crawl(VortexGamesSpider)
 
-process.crawl(ScryfallCardsSpider)
-process.crawl(ScryfallSetsSpider)
+# process.crawl(ScryfallCardsSpider)
+# process.crawl(ScryfallSetsSpider)
 
 
 # Wordpress spider

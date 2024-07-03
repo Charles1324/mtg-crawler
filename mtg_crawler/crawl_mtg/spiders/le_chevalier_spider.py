@@ -9,3 +9,6 @@ class LeChevalierSpider(ShopifySpider):
     start_urls = [
         "https://boutiquelechevalier.com/products.json?limit=200"
     ]
+
+    vendor = "Magic: The Gathering"
+    product_type = "MTG Single"

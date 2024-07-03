@@ -16,16 +16,20 @@ def card_condition(card_title):
 
     if "Foil" in card_title:
         is_foil = True
-        condition = condition.replace("Foil", "").strip()
-
+        if "/ Foil" in card_title:
+            condition = condition.replace("/ Foil", "").strip()
+        else:
+            condition = condition.replace("Foil", "").strip()
 
     if "French" in card_title:
         card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="FR")
         condition = condition.replace("French", "").strip()
     else:
         card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="EN")
-
-
+        
+    if "/ Regular" in condition:
+        condition = condition.replace("/ Regular", "").strip()
+    
     all_condition = [
         "Near Mint",
         "Lightly Played",
@@ -35,13 +39,19 @@ def card_condition(card_title):
     ]
 
     match condition:
-        case "Slightly Played":
-            condition = all_condition[1]
         case "Mint / Near Mint":
             condition = all_condition[0]
+        case "NM":
+            condition = all_condition[0]
+        case "Slightly Played":
+            condition = all_condition[1]
+        case "SP":
+            condition = all_condition[1]
         case "Light Play":
             condition = all_condition[1]
         case "Moderate Play":
+            condition = all_condition[2]
+        case "MP":
             condition = all_condition[2]
         case "Heavy Play":
             condition = all_condition[3]
