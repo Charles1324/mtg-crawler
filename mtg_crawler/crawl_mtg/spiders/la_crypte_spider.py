@@ -7,5 +7,5 @@ class LaCrypteSpider(ShopifySpider):
 
     url = "https://cryptmtg.com/"
     start_urls = [
-        "https://cryptmtg.com/products.json?limit=200"
+        "https://cryptmtg.com/products.json?limit=250"
     ]

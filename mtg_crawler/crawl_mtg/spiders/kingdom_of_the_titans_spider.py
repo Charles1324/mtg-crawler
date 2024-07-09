@@ -7,5 +7,5 @@ class KingdomOfTheTitansSpider(ShopifySpider):
 
     url = "https://kingdomtitans.cards/"
     start_urls = [
-        "https://kingdomtitans.cards/products.json?limit=200"
+        "https://kingdomtitans.cards/products.json?limit=250"
     ]

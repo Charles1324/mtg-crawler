@@ -22,11 +22,16 @@ class ShopifySpider(scrapy.Spider):
     name = "shopify"
     page = 1
 
+    element_check = 0
+
     def create_card_item(self, card_info, card_serialized, card_textured, card_promo, card_prerelease_promo, card_handle, variant, available=True):
         try:
             vendor_fk = get_object_or_404(VendorsItem.django_model, vendor_web_site=self.url)
             is_foil, card_condition_fk, language = card_condition(variant["title"])
+            second_id = f"{card_info.card_info_id}-{vendor_fk.vendor_id}-{language.language_id}-{1 if is_foil else 0}-{1 if card_serialized else 0}-{1 if card_textured else 0}-{1 if card_promo else 0}-{1 if card_prerelease_promo else 0}"
+
             return {
+                    "second_id" : second_id,
                     "card_foil" : is_foil,
                     "card_serialized" : card_serialized,
                     "card_textured" : card_textured,
@@ -46,18 +51,29 @@ class ShopifySpider(scrapy.Spider):
         
     def find_variant(self, variants, foil, first=False):
         for variant in variants:
-            if (foil and "Foil" in variant["title"]) or (not foil and "Foil" not in variant["title"]):
+            if (foil and "Foil" in variant["title"]) or (not foil and "Foil" not in variant["title"]) and variant["price"] != "0":
                 if first or variant["available"]:
                     return variant
         return None
 
 
     def parse(self, response):
-        self.logger.info(f'RESPONSE: {response.text}')
         cards = json.loads(response.text)['products']
 
+        vendors = [
+            "Magic: The Gathering",
+            "Wizards of the Coast",
+            "Assassin's Creed",
+            "Secret Lair Drop"
+        ]
+
+        product_types = [
+            "MTG Single",
+            "MTG Singles"
+        ]
+
         for card in cards:
-            if card["vendor"] == "Magic: The Gathering" and card["product_type"] == "MTG Single":
+            if card["vendor"] in vendors and card["product_type"] in product_types:
                 card_info, card_serialized, card_promo, card_prerelease_promo = extract_card_name_and_set(card)
 
                 if card_info:
@@ -89,7 +105,6 @@ class ShopifySpider(scrapy.Spider):
                         first_foil_variant = self.find_variant(variants, foil=False, first=True)
                         if first_foil_variant:
                             yield self.create_card_item(card_info, card_serialized, card_textured, card_promo, card_prerelease_promo, card_handle, first_foil_variant, available=False)
-
 
         self.page += 1
 

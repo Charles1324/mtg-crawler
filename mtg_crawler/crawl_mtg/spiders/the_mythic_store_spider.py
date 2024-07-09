@@ -7,5 +7,5 @@ class TheMythicStoreSpider(ShopifySpider):
 
     url = "https://themythicstore.com/"
     start_urls = [
-        "https://themythicstore.com/products.json?limit=200"
+        "https://themythicstore.com/products.json?limit=250"
     ]

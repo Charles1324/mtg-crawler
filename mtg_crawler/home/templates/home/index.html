@@ -3,6 +3,24 @@
 
 {% block title %}Home{% endblock %}
 
+{% block notification %}
+    {% if notification %}
+        <div id="errorRegisterDj" class="d-flex justify-content-center" style="position: fixed; bottom: 2%; right: 1%; z-index: 100;" onclick="closeNotifRegister()">
+            <div class="alert box-alert alert-success mb-0 d-flex align-items-center justify-content-between" style="position: relative;" role="alert">
+                <div>
+                    <div>
+                        <strong>Notification</strong>
+                    </div>
+                    <p class="pb-0 mb-0">{{ notification.message }}</p>
+                </div>
+                <a type="button" class="btn btn-success ms-3" href="{{ notification.link }}">
+                    <span aria-hidden="true">Go</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
     <!-- Header-->
     <header class="bg-dark py-5" style="background-position: bottom; background-repeat: no-repeat; background-size: cover; background-image: url({% static 'media/header.jpg' %});">
@@ -16,7 +34,16 @@
     <!-- Section-->
     <section class="py-5">
 
-        
+        <!-- ------------------------------------------ MESSAGE ------------------------------------------ -->
+        <div id="errorRegisterDj" class="d-flex justify-content-center">
+            <div class="alert box-alert alert-warning mb-0 d-flex align-items-center justify-content-between w-75" role="alert">
+                <div>
+                    <strong>Message : </strong> Please note that I am currently no longer able to update the data of several sellers. Sorry for this inconvenience, I am trying to contact the sellers to find an agreement and I am currently looking at the possibilities available to me to resolve the problem. Thank you for your understanding. Keep in mind that it will only be the availability and prices that will no longer be reliable but the links will normally remain functional.
+                </div>
+            </div>
+        </div>
+        <!-- ------------------------------------------ MESSAGE ------------------------------------------ -->
+
         <div class="container px-4 px-lg-5 mt-5">
 
             <div class="input-group mb-3">

@@ -7,5 +7,5 @@ class AbyssGameStoreSpider(ShopifySpider):
 
     url = "https://www.abyssgamestore.com/"
     start_urls = [
-        "https://www.abyssgamestore.com/products.json?limit=200"
+        "https://www.abyssgamestore.com/products.json?limit=250"
     ]

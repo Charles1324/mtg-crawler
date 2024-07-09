@@ -3,6 +3,24 @@
 
 {% block title %}Update{% endblock %}
 
+{% block notification %}
+    {% if notification %}
+        <div id="errorRegisterDj" class="d-flex justify-content-center" style="position: fixed; bottom: 2%; right: 1%; z-index: 100;" onclick="closeNotifRegister()">
+            <div class="alert box-alert alert-success mb-0 d-flex align-items-center justify-content-between" style="position: relative;" role="alert">
+                <div>
+                    <div>
+                        <strong>Notification</strong>
+                    </div>
+                    <p class="pb-0 mb-0">{{ notification.message }}</p>
+                </div>
+                <a type="button" class="btn btn-success ms-3" href="{{ notification.link }}">
+                    <span aria-hidden="true">Go</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
 <section class="space-top space-extra-bottom">
     <div class="container my-5">

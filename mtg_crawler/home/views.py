@@ -1,26 +1,36 @@
+import datetime
 import json
 from django.conf import settings
 from django.core.mail import send_mail
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.db import transaction
+
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
+from django.contrib.sites.shortcuts import get_current_site
+from django.template.loader import render_to_string
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
+
 import requests
 from .models import *
+from .tokens import generate_token
 
 from home.find_all_unique_card import FindAllUniqueCard
 from home.determine_function import *
+from home.notifications import notifications
 
 #url_bulk = "https://api.scryfall.com/bulk-data"
 
-def clear_session(request):
-    request.session.clear()
-    return redirect("home_page")
-
-
 def home(request):
+    if request.user.is_authenticated:
+        notification = notifications(request.user.id)
+
     data = {
-        "home_page" : True
+        "home_page" : True,
+        "notification" : notification
     }
 
     return render(request, "home/index.html", data)
@@ -41,6 +51,9 @@ def search(request):
 
 
 def search_card(request, card_name):
+    if request.user.is_authenticated:
+        notification = notifications(request.user.id)
+
     no_card_found = False
 
     cards = CardsInfos.objects.filter(card_info_name__icontains=card_name)
@@ -60,12 +73,16 @@ def search_card(request, card_name):
         "next": next,
         "prev_page": prev_page,
         "prev": prev,
-        "no_card_found": no_card_found
+        "no_card_found": no_card_found,
+        "notification" : notification
     }
 
     return render(request, "home/index.html", data)
 
 def card_detail(request, card_id):
+    if request.user.is_authenticated:
+        notification = notifications(request.user.id)
+
     card = Cards.objects.get(card_id=card_id)
     all_same_cards = Cards.objects.filter(card_fk=card.card_fk, card_foil=card.card_foil).order_by("card_price")
     is_available = False
@@ -136,11 +153,14 @@ def card_detail(request, card_id):
         "rarity_to_show" : rarity_to_show,
         "is_foil" : is_foil,
         "add_in_title" : add_in_title(card),
+        "notification" : notification
     }
     return render(request, "home/card_detail.html", data)
 
 
 def contact(request):
+    if request.user.is_authenticated:
+        notification = notifications(request.user.id)
 
     if request.method == "POST":
         contactEmail = request.POST["email"]
@@ -161,12 +181,89 @@ def contact(request):
         send_mail(subject, message, from_email, to_list, fail_silently=False)
 
         return redirect("home_page")
+    
+    data = {
+        "notification" : notification
+    }
 
-    return render(request, "home/contact.html")
+    return render(request, "home/contact.html", data)
 
 
 def update(request):
-    return render(request, "home/update.html")
+    if request.user.is_authenticated:
+        notification = notifications(request.user.id)
+
+    data = {
+        "notification" : notification
+    }
+
+    return render(request, "home/update.html", data)
+
+
+def reset_password(request):
+
+    if request.method == "POST":
+        email = request.POST["email"].strip()
+        if User.objects.filter(email=email).exists():
+    
+            myuser = User.objects.get(email=email)
+
+            if myuser.is_active != 0:
+                from_email = settings.EMAIL_HOST_USER
+                to_list = [myuser.email]
+
+                current_site = get_current_site(request)
+                email_subject = "Password reset - MTG Crawler"
+                message2 = render_to_string("email_reset_password.html", {
+                    "domain" : current_site.domain,
+                    "uid" : urlsafe_base64_encode(force_bytes(myuser.pk)),
+                    "token" : generate_token.make_token(myuser)
+                })
+                send_mail(email_subject, message2, from_email, to_list, fail_silently=True)
+
+            return redirect("confirmation_send_page")
+        else:
+            return redirect("confirmation_send_page")
+
+    return render(request, "registration/reset_password.html")
+
+
+def confirmation(request):
+    return render(request, "registration/confirmation.html")
+
+
+def new_password(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        myuser = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist) as e:
+        myuser = None
+
+    if myuser is None:
+        return render(request, "activation_failed.html")
+
+    if request.method == "POST":
+        pass1 = request.POST["password"].strip()
+        pass2 = request.POST["password2"].strip()
+
+        if pass1 != pass2:
+            messages.error(request, "The password entered does not match!")
+            return redirect('new_password_page', uidb64, token)
+        elif len(pass1) < 10:
+            messages.error(request, "The password entered is too short!")
+            return redirect('new_password_page', uidb64, token)
+        
+        if myuser is not None and generate_token.check_token(myuser, token):
+            myuser.set_password(pass1)
+            myuser.save()
+            messages.success(request, "Password was reset successfully!")
+            return redirect("signin_page")
+        else:
+            messages.error(request, "An error has occurred for more information or for assistance please contact us via the contact form.")
+            return redirect("signin_page")
+    else:
+        username = myuser.username
+        return render(request, "registration/new_password.html", {"username" : username})
 
 
 def signin(request):
@@ -183,12 +280,258 @@ def signin(request):
         else:
             messages.error(request, "Invalid username or password")
 
-    return render(request, 'registration/signup.html', {'error_message': error_message})
+    return render(request, 'registration/signin.html', {'error_message': error_message})
+
+
+def signup(request):
+    if request.method == "POST":
+        username = request.POST["username"].strip()
+        email = request.POST["email"].strip()
+        pass1 = request.POST["pass1"].strip()
+        pass2 = request.POST["pass2"].strip()
+        
+        if User.objects.filter(email=email).exists():
+            messages.error(request, "The email entered is already in use!")
+            return redirect('signup_page')
+        elif email == "":
+            messages.error(request, "Please enter your email!")
+            return redirect('signup_page')
+        
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "The username entered is already in use!")
+            return redirect('signup_page')
+        elif username == "":
+            messages.error(request, "Please enter your username!")
+            return redirect('signup_page')
+                            
+        if pass1 != pass2:
+            messages.error(request, "The password entered does not match!")
+            return redirect('signup_page')
+        elif len(pass1) < 10:
+            messages.error(request, "The password entered is too short!")
+            return redirect('signup_page')
+        
+    
+        myuser = User.objects.create_user(username, email, pass1)
+        myuser.is_active = False
+        myuser.save()
+
+        token = generate_token.make_token(myuser)
+
+        current_site = get_current_site(request)
+        email_subject = "Welcome on MTG Crawler - Confirming your email"
+        message = render_to_string("email_confirmation.html", {
+            "name" : myuser.username,
+            "domain" : current_site.domain,
+            "uid" : urlsafe_base64_encode(force_bytes(myuser.pk)),
+            "token" : token
+        })
+        from_email = settings.EMAIL_HOST_USER
+        to_list = [myuser.email]
+
+        send_mail(email_subject, message, from_email, to_list, fail_silently=True)
+        messages.success(request, "Your account has been successfully created.\nPlease check your email to confirm activation.")
+        return redirect("signin_page")
+    
+    return render(request, "registration/signup.html")
+
+
+def activate(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        myuser = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist) as e:
+        myuser = None
+    
+    if myuser is not None and generate_token.check_token(myuser, token):
+        myuser.is_active = True
+        myuser.save()
+
+        messages.success(request, "Your account has been successfully activated!")
+        return redirect("signin_page")
+    elif myuser.is_active == 1:
+        messages.success(request, "Your account has been successfully activated!")
+        return redirect("signin_page")
+    else:
+        return render(request, "activation_failed.html")
+
 
 def custom_logout(request):
     logout(request)
-    return redirect('boutique-index')
+    return redirect('home_page')
 
+
+def politique(request):
+    if request.user.is_authenticated:
+        notification = notifications(request.user.id)
+
+    data = {
+        "notification" : notification
+    }
+
+    return render(request, "home/politique.html", data)
+
+
+@login_required
+def profil(request):
+    user_id = request.user.id
+    user_cards_alerts = CardsAlerts.objects.filter(user_fk=user_id)
+    cards_alerts = []
+
+    notification = notifications(request.user.id)
+
+    for alert in user_cards_alerts:
+        card_info = Cards.objects.filter(card_id=alert.card_fk.card_id).first()
+        if card_info:
+            if alert.is_active:
+                alert_status = "Enable"
+            else:
+                alert_status = "Disable"
+            cards_alerts.append({"alert_id" : alert.id, "card_name" : card_info.card_fk.card_info_name, "card_id" : card_info.card_id, "alert_creation_date" : alert.creation_date, "alert_status" : alert_status, "is_active" : alert.is_active})
+
+    data = {
+        "cards_alerts" : cards_alerts,
+        "notification" : notification,
+    }
+    return render(request, "home/profil.html", data)
+
+
+@login_required
+def enable_disable_card_alert(request, alert_id):
+    alert = CardsAlerts.objects.get(id=alert_id)
+
+    if alert.is_active:
+        alert.is_active = 0
+    else:
+        alert.is_active = 1
+
+    alert.save()
+
+    return redirect('profil')
+
+
+@login_required
+def delete_card_alert(request, alert_id):
+    alert = CardsAlerts.objects.get(id=alert_id)
+    alert.delete()
+    
+    return redirect('profil')
+
+
+@login_required
+def change_password(request):
+    user = request.user
+    username = user.username
+
+    if request.method == "POST":
+        ancienPw = request.POST["password1"].strip()
+        nouveauPw1 = request.POST["password2"].strip()
+        nouveauPw2 = request.POST["password3"].strip()
+
+        user = authenticate(request, username=username, password=ancienPw)
+
+        if user is not None:
+            if nouveauPw1 != nouveauPw2:
+                messages.error(request, "The new password does not match!")
+                return redirect("change_password_page")
+            elif len(nouveauPw1) < 10:
+                messages.error(request, "The password entered is too short!")
+                return redirect('change_password_page')
+            
+            request.user.set_password(nouveauPw1)
+            request.user.save()
+
+            messages.success(request, "The password was successfully changed.")
+            return redirect("signin_page")
+        else:
+            messages.error(request, "The old password entered is invalid!")
+            return redirect("change_password_page")
+    
+    return render(request, "registration/changepassword.html", {"username" : username})
+
+
+@login_required
+def create_card_alert(request, card_id):
+    user_id = request.user.id
+    user = AuthUser.objects.get(id=user_id)
+    card = Cards.objects.get(card_id=card_id)
+    card_info = card.card_fk
+    date = datetime.datetime.now()
+    formatted_date = date.strftime("%Y-%m-%d %H:%M:%S")
+
+    if CardsAlerts.objects.filter(user_fk=user, card_fk=card):
+        print(CardsAlerts.objects.filter(user_fk=user, card_fk=card))
+        messages.error(request, "You already have an alert for this card.")
+        return redirect('card_detail_page', card_id)
+    else:
+        CardsAlerts.objects.create(user_fk=user, card_fk=card, card_info_fk=card_info, creation_date=formatted_date, is_active=True)
+
+        messages.success(request, "The alert was created successfully. You will be notified by email when this card is available from one of the sellers.")
+        return redirect('card_detail_page', card_id)
+    
+@login_required
+def delete_account(request):
+    try:
+        user_id = request.user.id
+        user = AuthUser.objects.get(id=user_id)
+
+        user.email = "Deleted@deleted.com"
+        user.username = "Deleted"
+        request.user.set_password("123_e32no#ndla&*@)(!nfkl__ie93mn.;èç43dsng.'=-+213$$@!!%?&[43¤}`~°)")
+        user.save()
+
+        messages.success(request, "Your account has been successfully deleted.")
+        return redirect("signin_page")
+    except:
+        messages.error(request, "An error occurred while deleting your account, please check again or contact us for further assistance.")
+        return redirect("profil")
+
+
+@login_required
+def edit_profil(request):
+    if request.method == "POST":
+        username = request.POST["username"].strip()
+        email = request.POST["email"].strip()
+
+        user_id = request.user.id
+        user = AuthUser.objects.get(id=user_id)
+
+        have_change = False
+
+        if user.email != email.strip():
+            if User.objects.filter(email=email).exists():
+                messages.error(request, "The email entered is already in use!")
+                return redirect('edit_profil')
+            elif email == "":
+                messages.error(request, "Please enter your email!")
+                return redirect('edit_profil')
+            
+            have_change = True
+        
+        if user.username != username:
+            if User.objects.filter(username=username).exists():
+                messages.error(request, "The username entered is already in use!")
+                return redirect('edit_profil')
+            elif username == "":
+                messages.error(request, "Please enter your username!")
+                return redirect('edit_profil')
+            
+            have_change = True
+
+        if have_change:
+            try:
+                user.username = username
+                user.email = email
+                user.save()
+
+                messages.success(request, "The changes were made successfully!")
+                return redirect('profil')
+            except:
+                messages.error(request, "An error occurred while editing!")
+                return redirect('profil')
+        
+    return render(request, "registration/edit_profil.html")
+    
 
 # -----------------------------------------------------------------------------
 # For creat db Cards_infos and cards_sets

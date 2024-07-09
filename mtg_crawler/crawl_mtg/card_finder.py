@@ -5,60 +5,55 @@ sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
+import re
+
 from crawl_mtg.items import CardsInfosItem
 
 
 def extract_card_name_and_set(card):
-    card_fk = CardsInfosItem.django_model
     card_title = card["title"]
-    card_name = ""
-    to_remove = ""
-    card_serialized = False
-    card_promo = False
-    card_prerelease_promo = False
+    card_serialized = "Serialized" in card_title or "Serial Number" in card_title
+    card_promo = "(Promo Pack)" in card_title
+    card_prerelease_promo = "Prerelease Promos" in card_title
 
-
+    # Extract collector number
     try:
-        collector_number = card["variants"][0]["sku"].split("-")[1]
-        if collector_number.find("//"):
-            collector_number = collector_number.split('//')[0]
-    except:
-        collector_number = 999999999999
+        collector_number = card["variants"][0]["sku"].split("-")[1].split('//')[0]
+        if not collector_number.isdigit():
+            raise ValueError
+    except (IndexError, ValueError):
+        try:
+            collector_number = card["variants"][0]["sku"].split("-")[2].split('//')[0].replace("★", "").strip()
+        except IndexError:
+            collector_number = "999999999999"
 
-    start_index = card_title.find("[") + 1
-    end_index = card_title.find("]")
-    card_set_full_name = card_title[start_index:end_index]
-
-    card_name = card_title.replace(f"[{card_set_full_name}]", "").strip()
-
-    if card_title.find("(") and card_title.find(")"):
-        start_index = card_title.find("(") + 1
-        end_index = card_title.find(")")
-        to_remove = card_title[start_index:end_index]
-        card_name = card_name.replace(f"({to_remove})", "").strip()
-
-    if card_name.find("(") and card_name.find(")"):
-        start_index = card_name.find("(") + 1
-        end_index = card_name.find(")")
-        to_remove = card_name[start_index:end_index]
-        card_name = card_name.replace(f"({to_remove})", "").strip()
-
-    if "Serialized" in card_title or "Serial Number" in card_title:
-        collector_number = f"{collector_number}z"
-        card_serialized = True
-    elif "(Promo Pack)" in card_title:
-        collector_number = f"{collector_number}p"
-        card_promo = True
-    elif "Prerelease Promos" in card_title:
-        collector_number = f"{collector_number}s"
-        card_prerelease_promo = True
+    # Modify collector number based on card attributes
+    if card_serialized:
+        collector_number += 'z'
+    elif card_promo:
+        collector_number += 'p'
+    elif card_prerelease_promo:
+        collector_number += 's'
     elif "Topper" in card_title:
         collector_number = f"U{collector_number}"
 
+    # Extract card set full name
+    card_set_match = re.search(r"\[(.*?)\]", card_title)
+    card_set_full_name = card_set_match.group(1) if card_set_match else ""
+
+    # Extract card name
+    card_name = card_title.replace(f"[{card_set_full_name}]", "").strip()
+    card_name = re.sub(r"\(.*?\)", "", card_name).strip()
+    if " - " in card_name:
+        card_name = card_name.split(" - ")[0].strip()
+
     try:
-        card_fk = CardsInfosItem.django_model.objects.filter(card_info_name=card_name, card_info_collectors_number=collector_number).first()
+        card_fk = CardsInfosItem.django_model.objects.filter(
+            card_info_name=card_name, 
+            card_info_collectors_number=collector_number
+        ).first()
         return card_fk, card_serialized, card_promo, card_prerelease_promo
-    except:
+    except Exception as ex:
         return None
 
 
