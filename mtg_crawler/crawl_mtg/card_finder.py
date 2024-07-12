@@ -23,7 +23,7 @@ def extract_card_name_and_set(card):
             raise ValueError
     except (IndexError, ValueError):
         try:
-            collector_number = card["variants"][0]["sku"].split("-")[2].split('//')[0].replace("★", "").strip()
+            collector_number = card["variants"][0]["sku"].split("-")[2].split('//')[0].strip()
         except IndexError:
             collector_number = "999999999999"
 
@@ -46,6 +46,9 @@ def extract_card_name_and_set(card):
     card_name = re.sub(r"\(.*?\)", "", card_name).strip()
     if " - " in card_name:
         card_name = card_name.split(" - ")[0].strip()
+
+    if collector_number[0] == "0":
+        collector_number = collector_number.replace("0", "").strip()
 
     try:
         card_fk = CardsInfosItem.django_model.objects.filter(
