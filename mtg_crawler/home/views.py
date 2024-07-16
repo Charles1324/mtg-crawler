@@ -25,6 +25,7 @@ from home.notifications import notifications
 #url_bulk = "https://api.scryfall.com/bulk-data"
 
 def home(request):
+    notification = None
     if request.user.is_authenticated:
         notification = notifications(request.user.id)
 
@@ -51,6 +52,7 @@ def search(request):
 
 
 def search_card(request, card_name):
+    notification = None
     if request.user.is_authenticated:
         notification = notifications(request.user.id)
 
@@ -80,6 +82,7 @@ def search_card(request, card_name):
     return render(request, "home/index.html", data)
 
 def card_detail(request, card_id):
+    notification = None
     if request.user.is_authenticated:
         notification = notifications(request.user.id)
 
@@ -159,6 +162,7 @@ def card_detail(request, card_id):
 
 
 def contact(request):
+    notification = None
     if request.user.is_authenticated:
         notification = notifications(request.user.id)
 
@@ -190,6 +194,7 @@ def contact(request):
 
 
 def update(request):
+    notification = None
     if request.user.is_authenticated:
         notification = notifications(request.user.id)
 
@@ -201,7 +206,6 @@ def update(request):
 
 
 def reset_password(request):
-
     if request.method == "POST":
         email = request.POST["email"].strip()
         if User.objects.filter(email=email).exists():
@@ -362,6 +366,7 @@ def custom_logout(request):
 
 
 def politique(request):
+    notification = None
     if request.user.is_authenticated:
         notification = notifications(request.user.id)
 
@@ -376,6 +381,7 @@ def politique(request):
 def profil(request):
     user_id = request.user.id
     user_cards_alerts = CardsAlerts.objects.filter(user_fk=user_id)
+    decks = DecksUser.objects.filter(user_fk=user_id)
     cards_alerts = []
 
     notification = notifications(request.user.id)
@@ -392,6 +398,7 @@ def profil(request):
     data = {
         "cards_alerts" : cards_alerts,
         "notification" : notification,
+        "decks" : decks,
     }
     return render(request, "home/profil.html", data)
 

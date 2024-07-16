@@ -179,3 +179,25 @@ class CardsAlerts(models.Model):
     class Meta:
         managed = False
         db_table = 'cards_alerts'
+
+
+class Formats(models.Model):
+    format_id = models.AutoField(primary_key=True)
+    format_name = models.CharField(max_length=200)
+
+    class Meta:
+        managed = False
+        db_table = 'formats'
+
+
+class DecksUser(models.Model):
+    deck_id = models.AutoField(primary_key=True)
+    deck = models.JSONField()
+    deck_name = models.CharField(max_length=255)
+    is_private = models.IntegerField(blank=True, null=True)
+    user_fk = models.ForeignKey(AuthUser, models.DO_NOTHING, db_column='user_fk')
+    format_fk = models.ForeignKey('Formats', models.DO_NOTHING, db_column='format_fk')
+
+    class Meta:
+        managed = False
+        db_table = 'decks_user'

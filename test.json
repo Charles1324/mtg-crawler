@@ -1,0 +1,59 @@
+// JSON for Commander
+
+{
+    "commander" : {"name" : "Atla Palani", "card_info_fk" : 1532},
+    "creature" : {
+        "scute sworm" : {"qty" : 1, "card_info_fk" : 1532},
+        "Elvis Piper" : {"qty" : 1, "card_info_fk" : 8612},
+        "Chatterfing" : {"qty" : 1, "card_info_fk" : 18619},
+        "Miror Entity" : {"qty" : 1, "card_info_fk" : 168412}
+    },
+    "instants" : {
+        "Teferi's Protection" : {"qty" : 1, "card_info_fk" : 71648},
+        "Counterspell" : {"qty" : 1, "card_info_fk" : 11632}
+    },
+    "sorceries" : {
+        "One sorcery" : {"qty" : 1, "card_info_fk" : 181385}
+    },
+    "artifacts" : {
+
+    },
+    "enchantments" : {
+
+    },
+    "lands" : {
+        "Forest" : {"qty" : 15, "card_info_fk" : 81625}
+    },
+    "sideboard" : {}
+    
+},
+
+
+// JSON for Standard
+
+{
+    "creature" : {
+        "scute sworm" : {"qty" : 4, "card_info_fk" : 1532},
+        "Elvis Piper" : {"qty" : 3, "card_info_fk" : 8612},
+        "Chatterfing" : {"qty" : 2, "card_info_fk" : 18619},
+        "Miror Entity" : {"qty" : 2, "card_info_fk" : 168412}
+    },
+    "instants" : {
+        "Teferi's Protection" : {"qty" : 2, "card_info_fk" : 71648},
+        "Counterspell" : {"qty" : 2, "card_info_fk" : 11632}
+    },
+    "sorceries" : {
+        "One sorcery" : {"qty" : 3, "card_info_fk" : 181385}
+    },
+    "artifacts" : {
+
+    },
+    "enchantments" : {
+
+    },
+    "lands" : {
+        "Forest" : {"qty" : 15, "card_info_fk" : 81625}
+    },
+    "sideboard" : {}
+    
+}
