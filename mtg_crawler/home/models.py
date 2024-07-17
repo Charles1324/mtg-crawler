@@ -1,6 +1,75 @@
 from django.db import models
 
 # Create your models here.
+class AuthGroup(models.Model):
+    name = models.CharField(unique=True, max_length=150)
+
+    class Meta:
+        managed = False
+        db_table = 'auth_group'
+
+
+class AuthGroupPermissions(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    group_id = models.IntegerField()
+    permission_id = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'auth_group_permissions'
+        unique_together = (('group_id', 'permission_id'),)
+
+
+class AuthPermission(models.Model):
+    name = models.CharField(max_length=255)
+    content_type_id = models.IntegerField()
+    codename = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'auth_permission'
+        unique_together = (('content_type_id', 'codename'),)
+
+
+class AuthUser(models.Model):
+    password = models.CharField(max_length=128)
+    last_login = models.DateTimeField(blank=True, null=True)
+    is_superuser = models.IntegerField()
+    username = models.CharField(unique=True, max_length=150)
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150)
+    email = models.CharField(max_length=254)
+    is_staff = models.IntegerField()
+    is_active = models.IntegerField()
+    date_joined = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'auth_user'
+
+
+class AuthUserGroups(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    user_id = models.IntegerField()
+    group_id = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'auth_user_groups'
+        unique_together = (('user_id', 'group_id'),)
+
+
+class AuthUserUserPermissions(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    user_id = models.IntegerField()
+    permission_id = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'auth_user_user_permissions'
+        unique_together = (('user_id', 'permission_id'),)
+
+
 class CardsColors(models.Model):
     color_id = models.AutoField(primary_key=True)
     color_abbreviation = models.CharField(max_length=1, null=False)
@@ -83,6 +152,10 @@ class CardsInfos(models.Model):
 class Cards(models.Model):
     card_id = models.AutoField(primary_key=True)
     card_foil = models.IntegerField()
+    card_serialized = models.IntegerField()
+    card_textured = models.IntegerField()
+    card_promo = models.IntegerField()
+    card_prerelease_promo = models.IntegerField()
     card_vendor_link = models.TextField(blank=True, null=True)
     card_available = models.IntegerField()
     card_price = models.FloatField(blank=True, null=True)
@@ -94,3 +167,37 @@ class Cards(models.Model):
     class Meta:
         managed = False
         db_table = 'cards'
+
+
+class CardsAlerts(models.Model):
+    user_fk = models.ForeignKey(AuthUser, models.DO_NOTHING, db_column='user_fk')
+    card_fk = models.ForeignKey(Cards, models.DO_NOTHING, db_column='card_fk')
+    card_info_fk = models.ForeignKey('CardsInfos', models.DO_NOTHING, db_column='card_info_fk')
+    creation_date = models.DateTimeField(blank=True, null=True)
+    is_active = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'cards_alerts'
+
+
+class Formats(models.Model):
+    format_id = models.AutoField(primary_key=True)
+    format_name = models.CharField(max_length=200)
+
+    class Meta:
+        managed = False
+        db_table = 'formats'
+
+
+class DecksUser(models.Model):
+    deck_id = models.AutoField(primary_key=True)
+    deck = models.JSONField()
+    deck_name = models.CharField(max_length=255)
+    is_private = models.IntegerField(blank=True, null=True)
+    user_fk = models.ForeignKey(AuthUser, models.DO_NOTHING, db_column='user_fk')
+    format_fk = models.ForeignKey('Formats', models.DO_NOTHING, db_column='format_fk')
+
+    class Meta:
+        managed = False
+        db_table = 'decks_user'

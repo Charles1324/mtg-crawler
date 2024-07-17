@@ -2,15 +2,50 @@
 
 {% block title %}{{ card.card_fk.card_info_name }}{% endblock %}
 
+{% block notification %}
+    {% if notification %}
+        <div id="errorRegisterDj" class="d-flex justify-content-center" style="position: fixed; bottom: 2%; right: 1%; z-index: 100;" onclick="closeNotifRegister()">
+            <div class="alert box-alert alert-success mb-0 d-flex align-items-center justify-content-between" style="position: relative;" role="alert">
+                <div>
+                    <div>
+                        <strong>Notification</strong>
+                    </div>
+                    <p class="pb-0 mb-0">{{ notification.message }}</p>
+                </div>
+                <a type="button" class="btn btn-success ms-3" href="{{ notification.link }}">
+                    <span aria-hidden="true">Go</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
     <!-- Product section-->
     <section class="py-5">
         <div class="container px-4 px-lg-5 my-5">
-            <div class="row gx-4 gx-lg-5 align-items-center">
-                <div class="col-md-6"><img class="card-img-top mb-5 mb-md-0" style="border-radius: 0.75rem;" src="{{ card.card_fk.card_info_image }}" alt="..." /></div>
+            <div id="errorRegisterDj">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} d-flex align-items-center justify-content-between" role="alert">
+                    <div>
+                        <strong>Message : </strong> {{ message }}
+                    </div>
+                    <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="row gx-4 gx-lg-5 align-items-start">
+                <div class="col-md-6 mb-5{% if is_foil %} is-foil{% endif %}">
+                    <div class="{% if is_foil %}element-foil{% endif %}" style="position: relative;">
+                        <img class="card-img-top mb-md-0" style="border-radius: 0.75rem;" src="{{ card.card_fk.card_info_image }}" alt="..." />
+                    </div>
+                </div>
                 <div class="col-md-6">
                     <div class="small mb-1">{% if is_available %}In Stock{% else %}Out of Stock{% endif %}</div>
-                    <h1 class="display-5 fw-bolder">{{ card.card_fk.card_info_name }}</h1>
+                    <h1 class="display-5 fw-bolder">{{ card.card_fk.card_info_name }}{% if add_in_title %} {{ add_in_title }}{% endif %}</h1>
                     <div class="fs-5 mb-4">
                         <span>{{ price_to_show|floatformat:2 }}$</span><span class="ms-2" style="font-size: 1rem;">{{ condition_to_show }}</span>
                     </div>
@@ -19,8 +54,22 @@
                     </div>
                     <span class="" style="font-size: 1rem;">Set : {{ set_to_show }}</span><span class="ms-3" style="font-size: 1rem;">Rarity : {{ rarity_to_show }}</span>
                     <p class="lead">{{ card.card_fk.card_info_text }}</p>
-                    
-                    <span class="" style="font-size: 0.85rem;">Please note that the price and availability of a card are not always accurate.</span>
+
+                    <div class="">
+                        <div>
+                            {% if not is_available %}
+                                {% if request.user.is_authenticated %}
+                                    <a class="btn btn-outline-dark" href="createalert/{{ card.card_id }}">Create a alert for this card</a>
+                                {% else %}
+                                    <a class="btn btn-outline-dark" href="/signin">Create a alert for this card</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        
+                        <div>
+                            <span class="" style="font-size: 0.85rem;">Please note that the price and availability of a card are not always accurate.</span>
+                        </div>
+                    </div>
 
                     <table class="table table-striped">
                         <thead>

@@ -3,6 +3,24 @@
 
 {% block title %}Home{% endblock %}
 
+{% block notification %}
+    {% if notification %}
+        <div id="errorRegisterDj" class="d-flex justify-content-center" style="position: fixed; bottom: 2%; right: 1%; z-index: 100;" onclick="closeNotifRegister()">
+            <div class="alert box-alert alert-success mb-0 d-flex align-items-center justify-content-between" style="position: relative;" role="alert">
+                <div>
+                    <div>
+                        <strong>Notification</strong>
+                    </div>
+                    <p class="pb-0 mb-0">{{ notification.message }}</p>
+                </div>
+                <a type="button" class="btn btn-success ms-3" href="{{ notification.link }}">
+                    <span aria-hidden="true">Go</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
     <!-- Header-->
     <header class="bg-dark py-5" style="background-position: bottom; background-repeat: no-repeat; background-size: cover; background-image: url({% static 'media/header.jpg' %});">
@@ -16,8 +34,18 @@
     <!-- Section-->
     <section class="py-5">
 
-        
+        <!-- ------------------------------------------ MESSAGE ------------------------------------------ -->
+        <div id="errorRegisterDj" class="d-flex justify-content-center">
+            <div class="alert box-alert alert-warning mb-0 d-flex align-items-center justify-content-between w-75" role="alert">
+                <div>
+                    <strong>Message : </strong> Please note that I am currently no longer able to update the data of several sellers. Sorry for this inconvenience, I am trying to contact the sellers to find an agreement and I am currently looking at the possibilities available to me to resolve the problem. Thank you for your understanding. Keep in mind that it will only be the availability and prices that will no longer be reliable but the links will normally remain functional.
+                </div>
+            </div>
+        </div>
+        <!-- ------------------------------------------ MESSAGE ------------------------------------------ -->
+
         <div class="container px-4 px-lg-5 mt-5">
+
             <div class="input-group mb-3">
                 <form method="post" action="{% url 'search' %}" class="input-group mb-3">
                     {% csrf_token %}
@@ -27,27 +55,56 @@
                     </div>
                 </form>
             </div>
+            
+            <!-- ---------------------------------------- UPDATE ---------------------------------------- -->
+            {% if home_page %}
+            <section class="space-top space-extra-bottom">
+                <div class="container my-5">
+                    
+                    <div class="d-flex justify-content-center align-items-center">
+                        <div class="text-center">
+                            
+                            <h3 style="color: var(--gold-light);">Last update</h3>
+                            
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">&#x2795; New : Editing the Home Page - 2024/06/27 &#x2795;</h5>
+                                    <p class="card-text">This is only a test but in my opinion it was not necessary to directly display all the magic cards on the home page while MTG Crawler is mainly a tool which is used to find particular cards. In the future, the home page will likely be used to post magic related information, MTG Crawler updates and more. The search bar will remain where it is and will benefit from an update over the coming weeks.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+            </section>
+            {% endif %}
+            <!-- ---------------------------------------- UPDATE ---------------------------------------- -->
+
             <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-md-3 row-cols-xl-4 justify-content-center">
                 {% if no_card_found %}
                     <div class="d-flex justify-content-center" style="height: 25vh;">
                         <h3>No card was found</h3>  
                     </div>
                 {% endif %}
+
                 {% for card in all_cards %}
                     <div class="col mb-5">
                         <a class="" style="text-decoration: None;" href="/carddetail/{{ card.card_id }}">
                             <div class="card h-100 pt-3 px-3">
                                 <!-- Sale badge-->
-                                <div class="badge bg-{% if card.is_available %}success{% else %}danger{% endif %} text-white position-absolute" style="top: 1.75rem; right: 0.5rem;">{% if card.is_available %}<i class="bi bi-check-lg" title="In Stock"></i>{% else %}<i class="bi bi-x-lg" title="Out of Stock"></i>{% endif %}</div>
+                                <div class="badge bg-{% if card.is_available %}success{% else %}danger{% endif %} text-white position-absolute" style="top: 1.75rem; right: 0.5rem; z-index: 2;">{% if card.is_available %}<i class="bi bi-check-lg" title="In Stock"></i>{% else %}<i class="bi bi-x-lg" title="Out of Stock"></i>{% endif %}</div>
                                 <!-- Product image-->
-                                <div>
-                                    <img class="card-img-top" style="border-radius: 0.25rem;" src="{{ card.card_image }}" alt="{{ card.card_info_name }}" />
+                                <div class="{% if card.is_foil %}is-foil{% endif %}">
+                                    <div class="{% if card.is_foil %}element-foil-index{% endif %}" style="position: relative;">
+                                        <img class="card-img-top" style="border-radius: 0.25rem;" src="{{ card.card_image }}" alt="{{ card.card_info_name }}" />
+                                    </div>
                                 </div>
                                 <!-- Product details-->
                                 <div class="card-body p-2">
                                     <div class="text-center" style="color: #000;">
                                         <!-- Product name-->
-                                        <h5 class="fw-bolder">{{ card.card_info_name }}</h5>
+                                        <h5 class="fw-bolder" style="font-size: 17px;">{{ card.card_info_name }}{% if card.add_in_title %} {{ card.add_in_title }}{% endif %}</h5>
                                         <!-- Product price-->
                                         {{ card.card_price|floatformat:2 }}$
                                     </div>
@@ -74,21 +131,23 @@
                                 <a class="page-link" href="{{ prev }}">prev</a>
                             </li>
                             <li class="page-item">
-                                <a class="page-link" href="{% url 'home_page' %}?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page=1">1</a>
+                                <a class="page-link" href="?page=1">1</a>
                             </li>
                         {% else %}
                             <li class="page-item disabled">
-                                <a class="page-link disabled" href="#">previous</a>
+                                <a class="page-link disabled" href="#">prev</a>
                             </li>
                         {% endif %}
-
+                        
                         {% for page in prev_page %}
-                            <li class="page-item"><a class="page-link" href="{{ page.link }}">{{ page.num }}</a></li>
+                        <li class="page-item"><a class="page-link" href="{{ page.link }}">{{ page.num }}</a></li>
                         {% endfor %}
-
-                        <li class="page-item active">
-                            <a class="page-link" href="#">{{ page_obj.number }}<span class="sr-only"></span></a>
-                        </li>
+                        
+                        {% if page_obj.number %}
+                            <li class="page-item active">
+                                <a class="page-link" href="#">{{ page_obj.number }}<span class="sr-only"></span></a>
+                            </li>
+                        {% endif %}
                         
                         {% for page in next_page %}
                             <li class="page-item"><a class="page-link" href="{{ page.link }}">{{ page.num }}</a></li>
@@ -96,7 +155,7 @@
 
                         {% if page_obj.has_next %}
                             <li class="page-item">
-                                <a class="page-link" href="{% url 'home_page' %}?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.paginator.num_pages }}" aria-disabled="true">{{ page_obj.paginator.num_pages }}</a>
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-disabled="true">{{ page_obj.paginator.num_pages }}</a>
                             </li>
                             <li class="page-item">
                                 <a class="page-link" href="{{ next }}">next</a>

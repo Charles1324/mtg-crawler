@@ -1,0 +1,63 @@
+{% extends "home/base.html" %}
+{% load static %}
+
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+<section class="space-top space-extra-bottom pb-0" style="height: 83vh;">
+    <div id="errorRegisterDj" class="d-flex justify-content-center">
+        {% for message in messages %}
+        <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" role="alert">
+            <div>
+                <strong>Message : </strong> {{ message }}
+            </div>
+            <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="container mt-2 h-100 d-flex justify-content-center align-items-center">
+        <div class="d-flex justify-content-center align-items-center">
+            <div class="text-center">
+
+                <h3 class="mb-4" style="color: var(--gold-light);">Sign up</h3>
+
+                <form class="mb-3" method="post">
+                    {% csrf_token %}
+        
+                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 600px;">
+                        <input maxlength="150" type="username" class="form-control" id="username" name="username" placeholder="Username" max="10" required>
+                        <label for="username">Username</label>
+                    </div>
+
+                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 600px;">
+                        <input maxlength="150" type="email" class="form-control" id="email" name="email" placeholder="Email" max="10" required>
+                        <label for="email">Email</label>
+                    </div>
+ 
+                    <div class="form-floating mb-2 col-md-3 mt-1 w-100" style="min-width: 600px;">
+                        <input maxlength="128" type="password" class="form-control" id="pass1" name="pass1" placeholder="Password" required>
+                        <label for="pass1">Password</label>
+                    </div>
+
+                    <div class="form-floating mb-1 col-md-3 mt-1 w-100" style="min-width: 600px;">
+                        <input maxlength="128" type="password" class="form-control" id="pass2" name="pass2" placeholder="Confirm Password" required>
+                        <label for="pass2">Confirm Password</label>
+                    </div>
+
+                    <div class="mb-2">
+                        <button id="inscription" type="submit" class="btn btn-dark mt-2" onclick="validationForm()">Sign up</button>
+                    </div>
+                    <a style="color: var(--gold-light)" href="/signin">Sign in</a>
+
+                    
+                </form>
+                <p>By registering, you agree to comply with <a style="color: var(--gold-dark);" href="/politique">terms and conditions of use</a> of our site.</p>
+            </div>
+
+        </div>
+        
+    </div>
+</section>
+{% endblock %}

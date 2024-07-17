@@ -1,5 +1,4 @@
 from django.shortcuts import get_object_or_404
-from asgiref.sync import sync_to_async
 
 import os
 import django
@@ -11,44 +10,33 @@ django.setup()
 from crawl_mtg.items import CardsConditionsItem, LanguageItem
 
 def card_condition(card_title):
-    is_foil = False
-    condition = card_title.replace("-", " ").strip()
-    card_language_fk = ""
+    is_foil = "Foil" in card_title
+    condition = card_title.replace("-", " ").replace("Foil", "").strip()
 
-    if "Foil" in card_title:
-        is_foil = True
-        condition = condition.replace("Foil", "").strip()
+    # Language handling
+    language_map = {
+        "French": "FR",
+        "": "EN"
+    }
+    language_key = "French" if "French" in card_title else ""
+    card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation=language_map[language_key])
+    condition = condition.replace("French", "").strip()
 
-
-    if "French" in card_title:
-        card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="FR")
-        condition = condition.replace("French", "").strip()
-    else:
-        card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="EN")
-
-
-    all_condition = [
-        "Near Mint",
-        "Lightly Played",
-        "Moderately Played",
-        "Heavily Played",
-        "Damaged",
-    ]
-
-    match condition:
-        case "Slightly Played":
-            condition = all_condition[1]
-        case "Mint / Near Mint":
-            condition = all_condition[0]
-        case "Light Play":
-            condition = all_condition[1]
-        case "Moderate Play":
-            condition = all_condition[2]
-        case "Heavy Play":
-            condition = all_condition[3]
-        case "Damage":
-            condition = all_condition[4]
-
+    # Conditions handling
+    condition_map = {
+        "Slightly Played": "Lightly Played",
+        "Lightly Played": "Lightly Played",
+        "Mint / Near Mint": "Near Mint",
+        "Near Mint": "Near Mint",
+        "Light Play": "Lightly Played",
+        "Moderate Play": "Moderately Played",
+        "Moderately Played": "Moderately Played",
+        "Heavy Play": "Heavily Played",
+        "Heavily Played": "Heavily Played",
+        "Damage": "Damaged",
+        "Damaged": "Damaged"
+    }
+    condition = condition_map.get(condition, "Near Mint")
 
     card_condition_fk = get_object_or_404(CardsConditionsItem.django_model, condition=condition)
 

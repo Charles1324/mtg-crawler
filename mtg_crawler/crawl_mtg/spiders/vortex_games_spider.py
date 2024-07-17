@@ -7,5 +7,5 @@ class VortexGamesSpider(ShopifySpider):
 
     url = "https://vortexgames.ca/"
     start_urls = [
-        "https://vortexgames.ca/products.json?limit=200"
+        "https://vortexgames.ca/products.json?limit=250"
     ]

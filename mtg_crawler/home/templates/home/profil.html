@@ -1,0 +1,181 @@
+{% extends "home/base.html" %}
+{% load static %}
+
+{% block title %}Profil{% endblock %}
+
+{% block notification %}
+    {% if notification %}
+        <div id="errorRegisterDj" class="d-flex justify-content-center" style="position: fixed; bottom: 2%; right: 1%; z-index: 100;" onclick="closeNotifRegister()">
+            <div class="alert box-alert alert-success mb-0 d-flex align-items-center justify-content-between" style="position: relative;" role="alert">
+                <div>
+                    <div>
+                        <strong>Notification</strong>
+                    </div>
+                    <p class="pb-0 mb-0">{{ notification.message }}</p>
+                </div>
+                <a type="button" class="btn btn-success ms-3" href="{{ notification.link }}">
+                    <span aria-hidden="true">Go</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<section class="space-top space-extra-bottom"  style="min-height: 80vh;">
+
+    <div id="errorRegisterDj" class="d-flex justify-content-center">
+        {% for message in messages %}
+        <div class="alert box-alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} mb-0 d-flex align-items-center justify-content-between" role="alert">
+            <div>
+                <strong>Message : </strong> {{ message }}
+            </div>
+            <button type="button" class="close btn btn-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" onclick="closeNotifRegister()">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="container-fluid mt-5">
+    
+        <div class="d-flex justify-content-center row gx-4 row-cols-1 row-cols-md-3 row-cols-xl-3">
+            <div class="row mb-5 bg-dark py-3 mx-1" style="max-width: 327px; border-radius: 0.25rem;">
+                
+                <div style="max-width: 327px;">
+                    <!-- Nom complet -->
+                    <div class="profil-margin text-white">
+                        <h6 class="m-0 me-2 mb-1">Username</h6>
+                        
+                        <p class="mb-0">{{ user.username }}</p>
+    
+                    </div>
+                    
+                    <div class="border-bottom my-3"></div>
+    
+                    <!-- Email -->
+                    <div class="profil-margin text-white">
+                        <h6 class="m-0 me-2 mb-1">Email</h6>
+                        
+                        <p class="mb-0">{{ user.email }}</p>
+    
+                    </div>
+    
+                    <div class="border-bottom my-3"></div>
+                                            
+                    <!-- Actions -->
+                    <div class="profil-margin">
+    
+                        <div class="row text-center">
+                            <a class="link-light link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="/editprofil">Modifier mon profil</a>
+                            <a class="link-light link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="/changepassword">Changer mon mot de passe</a>
+                        </div>
+    
+                    </div>
+    
+                    <div class="border-bottom my-3"></div>
+    
+                    <div class="profil-margin text-center">
+      
+                        <!-- Button trigger modal -->
+                        <a class="link-danger link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" data-bs-toggle="modal" data-bs-target="#exampleModal" href="#">Supprimer mon compte</a>
+                        
+                        <!-- Modal -->
+                        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content" style="background-color: white">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title text-dark" id="exampleModalLabel">Supprimer mon compte</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-dark">
+                                        Etes-vous sur de vouloir supprimer votre compte.<br /><br />Tout vos informations seront perdu!
+                                    </div>
+                                    <div class="modal-footer">
+                                        <a href="{% url 'profil' %}" class="btn btn-success" data-bs-dismiss="modal">Annuler</a>
+                                        <a href="/deleteaccount" class="btn btn-danger">Supprimer</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+    
+                    </div>
+                </div>
+            </div>
+
+            <div class="">
+                <div id="categorie-list">
+                    <h2>Cards Alerts</h2>
+                    <div class="tables-size">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col" style="width: 30%;">Card name</th>
+                                    <th scope="col">Creation date</th>
+                                    <th scope="col"></th>
+                                    <th scope="col"></th>
+                                    <th scope="col"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if cards_alerts %}
+                                {% for card in cards_alerts %}
+                                    <tr>
+                                        <td title="{{ card.card_name }}" data-toggle="toggletip" class="table-overflow-field">{{ card.card_name }}</td>
+                                        <td data-toggle="toggletip" class="table-overflow-field">{{ card.alert_creation_date|date:'Y-m-d' }}</td>
+                                        <td data-toggle="toggletip" class="table-overflow-field"><a class="btn btn-outline-dark" href="/carddetail/{{ card.card_id }}">View</a></td>
+                                        <td data-toggle="toggletip" class="table-overflow-field">{% if card.is_active %}<a class="btn btn-danger" href="changestatealert/{{ card.alert_id }}">Disable</a>{% else %}<a class="btn btn-success" href="changestatealert/{{ card.alert_id }}">Enable</a>{% endif %}</td>
+                                        <td data-toggle="toggletip" class="table-overflow-field"><a class="text-danger" href="deletealert/{{ card.alert_id }}"><i class="bi bi-x-lg" title="Delete"></i></a></td>
+                                    </tr>
+                                {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" title="No alerts created" data-toggle="toggletip" class="table-overflow-field text-dark text-center"><h5>No alerts created</h5></td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="w-50">
+            <div id="categorie-list">
+                <h2>My decks</h2>
+                <div class="tables-size">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th scope="col">Deck name</th>
+                                <th scope="col"></th>
+                                <th scope="col"></th>
+                                <th scope="col"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if decks %}
+                            {% for deck in decks %}
+                                <tr>
+                                    <td title="{{ card.card_name }}" data-toggle="toggletip" class="table-overflow-field">{{ deck.deck_name }}</td>
+                                    <td data-toggle="toggletip" class="table-overflow-field"><a class="btn btn-outline-dark" href="/carddetail/{{ card.card_id }}">View</a></td>
+                                    <td data-toggle="toggletip" class="table-overflow-field"><a class="text-danger" href="deletealert/{{ card.alert_id }}"><i class="bi bi-x-lg" title="Delete"></i></a></td>
+                                </tr>
+                            {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" title="No alerts created" data-toggle="toggletip" class="table-overflow-field text-dark text-center"><h5>No alerts created</h5></td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

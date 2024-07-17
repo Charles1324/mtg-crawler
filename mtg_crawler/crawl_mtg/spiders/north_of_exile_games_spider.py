@@ -7,5 +7,5 @@ class NorthOfExileGamesSpider(ShopifySpider):
 
     url = "https://northofexilegames.com/"
     start_urls = [
-        "https://northofexilegames.com/products.json?limit=200"
+        "https://northofexilegames.com/products.json?limit=250"
     ]
