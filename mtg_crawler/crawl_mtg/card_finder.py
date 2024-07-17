@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404
 import os
 import django
 import sys
-sys.path.append("/home/SpiderKing1324/mtg-crawler/mtg_crawler")
+sys.path.append("/home/SpiderKing1324/staging/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
