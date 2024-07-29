@@ -36,11 +36,15 @@ install_reactor("twisted.internet.asyncioreactor.AsyncioSelectorReactor")
 settings = get_project_settings()
 process = CrawlerProcess(settings)
 
+# all_spiders = [
+#     VortexGamesSpider, ThreeDragonsSpider, TheMythicStoreSpider, RedDragonSpider,
+#     NorthOfExileGamesSpider, HouseOfTheCardsSpider, SilverGoblinSpider, MultizoneSpider,
+#     LeCoinDuJeuSpider, LeChevalierSpider, KingdomOfTheTitansSpider, EtbSpider,
+#     CardCasterSpider, AbyssGameStoreSpider,LaCrypteSpider,
+# ]
+
 all_spiders = [
-    VortexGamesSpider, ThreeDragonsSpider, TheMythicStoreSpider, RedDragonSpider,
-    NorthOfExileGamesSpider, HouseOfTheCardsSpider, SilverGoblinSpider, MultizoneSpider,
-    LeCoinDuJeuSpider, LeChevalierSpider, KingdomOfTheTitansSpider, EtbSpider,
-    CardCasterSpider, AbyssGameStoreSpider,LaCrypteSpider,
+    LaCrypteSpider,
 ]
 
 batch_size = 4

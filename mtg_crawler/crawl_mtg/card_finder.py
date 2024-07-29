@@ -1,7 +1,22 @@
+from pathlib import Path
+import environ
+
+# Pour importer les variables d'environnement.
+import dotenv
+dotenv.load_dotenv()
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = environ.Env()
+environ.Env.read_env(env_file=str(BASE_DIR / "crawl_mtg" / ".env"))
+
 import os
-import django
 import sys
-sys.path.append("/home/SpiderKing1324/staging/mtg-crawler/mtg_crawler")
+import django
+
+# Django Integration
+sys.path.append(env("PATH"))
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
@@ -47,8 +62,9 @@ def extract_card_name_and_set(card):
     if " - " in card_name:
         card_name = card_name.split(" - ")[0].strip()
 
-    if collector_number[0] == "0":
-        collector_number = collector_number.replace("0", "").strip()
+    if collector_number != "" and collector_number != "0":
+        if collector_number[0] == "0":
+            collector_number = collector_number.replace("0", "").strip()
 
     try:
         card_fk = CardsInfosItem.django_model.objects.filter(

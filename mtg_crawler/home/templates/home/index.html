@@ -34,17 +34,8 @@
     <!-- Section-->
     <section class="py-5">
 
-        <!-- ------------------------------------------ MESSAGE ------------------------------------------ -->
-        <div id="errorRegisterDj" class="d-flex justify-content-center">
-            <div class="alert box-alert alert-warning mb-0 d-flex align-items-center justify-content-between w-75" role="alert">
-                <div>
-                    <strong>Message : </strong> Please note that I am currently no longer able to update the data of several sellers. Sorry for this inconvenience, I am trying to contact the sellers to find an agreement and I am currently looking at the possibilities available to me to resolve the problem. Thank you for your understanding. Keep in mind that it will only be the availability and prices that will no longer be reliable but the links will normally remain functional.
-                </div>
-            </div>
-        </div>
-        <!-- ------------------------------------------ MESSAGE ------------------------------------------ -->
-
         <div class="container px-4 px-lg-5 mt-5">
+
 
             <div class="input-group mb-3">
                 <form method="post" action="{% url 'search' %}" class="input-group mb-3">
@@ -54,29 +45,39 @@
                         <button class="btn btn-outline-dark" type="submit">Search</button>
                     </div>
                 </form>
+                <ul style="z-index: 200; background-color: white; position: absolute; top: 38px; width: 100%;" class="p-3" id="suggestions"></ul>
             </div>
+ 
             
             <!-- ---------------------------------------- UPDATE ---------------------------------------- -->
             {% if home_page %}
             <section class="space-top space-extra-bottom">
                 <div class="container my-5">
-                    
+
                     <div class="d-flex justify-content-center align-items-center">
                         <div class="text-center">
-                            
+
                             <h3 style="color: var(--gold-light);">Last update</h3>
-                            
+
                             <div class="card">
                                 <div class="card-body">
-                                    <h5 class="card-title">&#x2795; New : Editing the Home Page - 2024/06/27 &#x2795;</h5>
-                                    <p class="card-text">This is only a test but in my opinion it was not necessary to directly display all the magic cards on the home page while MTG Crawler is mainly a tool which is used to find particular cards. In the future, the home page will likely be used to post magic related information, MTG Crawler updates and more. The search bar will remain where it is and will benefit from an update over the coming weeks.</p>
+                                    <h5 class="card-title">&#x2795; New : Added alert creation for unavailable cards (V1) - 2024/07/09 &#x2795;</h5>
+                                    <p class="card-text">&#x2705; You can now create alerts for cards that you want but which are not available and during your next visit to MTG Crawler if the card has been found at one of the sellers you will see a notification at the bottom of the screen displayed. &#x2705;</p>
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title">&#x2795; New : Added profile creation option - 2024/07/09 &#x2795;</h5>
+                                    <p class="card-text">&#x2705; You can now create an account on MTG Crawler &#x2705;</p>
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title">&#x1F41E; Bug : Unable to update data (Under surveillance) - 2024/07/05 &#x1F41E;</h5>
+                                    <p class="card-text">&#x2705; This bug has been fixed but I continue to monitor it closely. - 2024/07/08 &#x2705;</p>
                                 </div>
                             </div>
                         </div>
-                        
+
                     </div>
                 </div>
-                
+
             </section>
             {% endif %}
             <!-- ---------------------------------------- UPDATE ---------------------------------------- -->
@@ -173,4 +174,29 @@
             
         </div>
     </section>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        $('#search_card').on('input', function() {
+            let query = $(this).val();
+            if (query.length > 0) {
+                $.ajax({
+                    url: '{% url "suggest_cards" %}',
+                    data: {
+                        'q': query
+                    },
+                    success: function(data) {
+                        $('#suggestions').empty();
+                        data.forEach(function(item) {
+                            $('#suggestions').append('<li class="list-group-item pb-1"><a href="/search/' + item.id + '"><img class="me-2" style="max-width: 50px;" src="' + item.image + '" alt="' + item.name + '">' + item.name + '</a></li>');
+                        });
+                    }
+                });
+            } else {
+                $('#suggestions').empty();
+            }
+        });
+    });
+    </script>
 {% endblock%}

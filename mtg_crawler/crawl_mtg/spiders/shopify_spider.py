@@ -7,7 +7,7 @@ from scrapy.utils.reactor import install_reactor
 import os
 import django
 import sys
-sys.path.append("/home/SpiderKing1324/staging/mtg-crawler/mtg_crawler")
+sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
@@ -101,8 +101,8 @@ class ShopifySpider(scrapy.Spider):
                     if foil_variant:
                         yield self.create_card_item(card_info, card_serialized, card_textured, card_promo, card_prerelease_promo, card_handle, foil_variant)
 
-                    elif not none_foil_variant and variants:
-                        first_foil_variant = self.find_variant(variants, foil=False, first=True)
+                    elif variants:
+                        first_foil_variant = self.find_variant(variants, foil=True, first=True)
                         if first_foil_variant:
                             yield self.create_card_item(card_info, card_serialized, card_textured, card_promo, card_prerelease_promo, card_handle, first_foil_variant, available=False)
 

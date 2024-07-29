@@ -104,16 +104,6 @@ class CrawlMtgPipeline(object):
                 vendor = item['card_vendor_fk'].vendor_name
 
                 self.reconnect()
-
-                if not result[3] and is_available:
-                    query_for_alert = """SELECT U.email, CA.card_fk, CA.card_info_fk FROM cards_alerts as CA JOIN auth_user as U ON CA.user_fk = U.id WHERE CA.card_info_fk = %s AND CA.is_active = 1;"""
-                    self.cur.execute(query_for_alert, (item["card_fk"].card_info_id,))
-                    alert_to_send = self.cur.fetchall()
-                    
-                    if alert_to_send:
-                        self.email_for_send_alert.append(alert_to_send)
-                        print(self.email_for_send_alert)
-
                 self.cur.execute(update_query, (
                     new_price,
                     is_available,

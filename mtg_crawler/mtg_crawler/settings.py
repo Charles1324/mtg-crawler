@@ -14,6 +14,8 @@ from pathlib import Path
 import environ
 import os
 
+import sshtunnel
+
 # Pour importer les variables d'environnement.
 import dotenv
 dotenv.load_dotenv()
@@ -39,7 +41,6 @@ DEBUG = env.bool("DEBUG")
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
 
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -49,8 +50,21 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "django_meili",
     'home.apps.HomeConfig',
 ]
+
+MEILISEARCH = {
+    'HTTPS': False, # Whether HTTPS is enabled for the meilisearch server
+    'HOST': 'localhost', # The host for the meilisearch server
+    'MASTER_KEY': None, # The master key for meilisearch. See https://www.meilisearch.com/docs/learn/security/basic_security for more detail
+    'PORT': 7700, # The port for the meilisearch server
+    'TIMEOUT': None, # The timeout to wait for when using sync meilisearch server
+    'CLIENT_AGENTS': None, # The client agents for the meilisearch server
+    'DEBUG': DEBUG, # Whether to throw exceptions on failed creation of documents
+    'SYNC': False, # Whether to execute operations to meilisearch in a synchronous manner (waiting for each rather than letting the task queue operate)
+    'OFFLINE': True, # Whether to make any http requests for the application.
+}
 
 
 MIDDLEWARE = [
@@ -87,16 +101,26 @@ WSGI_APPLICATION = 'mtg_crawler.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
+ssh_tunnel = sshtunnel.SSHTunnelForwarder(
+    ssh_address_or_host=('ssh.pythonanywhere.com', 22),
+    ssh_username='SpiderKing1324',
+    ssh_password='Lvi4y36ez9OMb!-r',
+    remote_bind_address=('SpiderKing1324.mysql.pythonanywhere-services.com', 3306),
+)
+ssh_tunnel.start()
+
 DATABASES = {
     'default': {
         'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
-        'NAME'    : env("NAME"),                 # <-- UPDATED line
-        'USER'    : env("USER"),                     # <-- UPDATED line
-        'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
-        'HOST'    : env("HOST"),                # <-- UPDATED line
-        'PORT'    : env("PORT"),
+        'NAME'    : "SpiderKing1324$mtg_crawler",                 # <-- UPDATED line
+        'USER'    : "SpiderKing1324",                     # <-- UPDATED line
+        'PASSWORD': "3sGm47Ssa_q@3_X0",              # <-- UPDATED line
+        'HOST'    : "127.0.0.1",                # <-- UPDATED line
+        'PORT'    : ssh_tunnel.local_bind_port,
     }
 }
+
+
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_USE_TLS = True

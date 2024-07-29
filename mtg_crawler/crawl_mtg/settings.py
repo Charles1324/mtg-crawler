@@ -1,9 +1,22 @@
+from pathlib import Path
+import environ
+
+# Pour importer les variables d'environnement.
+import dotenv
+dotenv.load_dotenv()
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = environ.Env()
+environ.Env.read_env(env_file=str(BASE_DIR / "crawl_mtg" / ".env"))
+
 import os
 import sys
 import django
 
 # Django Integration
-sys.path.append("/home/SpiderKing1324/staging/mtg-crawler/mtg_crawler")
+sys.path.append(env("PATH"))
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
