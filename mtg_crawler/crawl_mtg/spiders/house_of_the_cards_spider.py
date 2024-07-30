@@ -7,5 +7,5 @@ class HouseOfTheCardsSpider(ShopifySpider):
 
     url = "https://houseofcards.ca/"
     start_urls = [
-        "https://houseofcards.ca/products.json?limit=200"
+        "https://houseofcards.ca/products.json?limit=250"
     ]

@@ -1,54 +1,66 @@
 from django.shortcuts import get_object_or_404
-from asgiref.sync import sync_to_async
+
+from pathlib import Path
+import environ
+
+# Pour importer les variables d'environnement.
+import dotenv
+dotenv.load_dotenv()
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = environ.Env()
+environ.Env.read_env(env_file=str(BASE_DIR / "crawl_mtg" / ".env"))
 
 import os
-import django
 import sys
-sys.path.append("/home/SpiderKing1324/mtg-crawler/mtg_crawler")
+import django
+
+# Django Integration
+sys.path.append(env("PATH"))
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
 from crawl_mtg.items import CardsConditionsItem, LanguageItem
 
 def card_condition(card_title):
-    is_foil = False
+    is_foil = "Foil" in card_title
     condition = card_title.replace("-", " ").strip()
-    card_language_fk = ""
 
-    if "Foil" in card_title:
-        is_foil = True
-        condition = condition.replace("Foil", "").strip()
+    if is_foil:
+        if "/ Foil" in card_title:
+            condition = card_title.replace("/ Foil", "").strip()
+        else:
+            condition = card_title.replace("Foil", "").strip()
 
+    # Language handling
+    language_map = {
+        "French": "FR",
+        "": "EN"
+    }
+    language_key = "French" if "French" in card_title else ""
+    card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation=language_map[language_key])
+    condition = condition.replace("French", "").strip()
 
-    if "French" in card_title:
-        card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="FR")
-        condition = condition.replace("French", "").strip()
-    else:
-        card_language_fk = get_object_or_404(LanguageItem.django_model, language_abbreviation="EN")
-
-
-    all_condition = [
-        "Near Mint",
-        "Lightly Played",
-        "Moderately Played",
-        "Heavily Played",
-        "Damaged",
-    ]
-
-    match condition:
-        case "Slightly Played":
-            condition = all_condition[1]
-        case "Mint / Near Mint":
-            condition = all_condition[0]
-        case "Light Play":
-            condition = all_condition[1]
-        case "Moderate Play":
-            condition = all_condition[2]
-        case "Heavy Play":
-            condition = all_condition[3]
-        case "Damage":
-            condition = all_condition[4]
-
+    # Conditions handling
+    condition_map = {
+        "Mint / Near Mint": "Near Mint",
+        "Near Mint": "Near Mint",
+        "NM": "Near Mint",
+        "Slightly Played": "Lightly Played",
+        "Lightly Played": "Lightly Played",
+        "Light Play": "Lightly Played",
+        "SP": "Lightly Played",
+        "Moderate Play": "Moderately Played",
+        "Moderately Played": "Moderately Played",
+        "MP": "Moderately Played",
+        "Heavy Play": "Heavily Played",
+        "Heavily Played": "Heavily Played",
+        "Damage": "Damaged",
+        "Damaged": "Damaged"
+    }
+    condition = condition_map.get(condition, "Near Mint")
 
     card_condition_fk = get_object_or_404(CardsConditionsItem.django_model, condition=condition)
 

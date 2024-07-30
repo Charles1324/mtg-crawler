@@ -3,6 +3,24 @@
 
 {% block title %}Update{% endblock %}
 
+{% block notification %}
+    {% if notification %}
+        <div id="errorRegisterDj" class="d-flex justify-content-center" style="position: fixed; bottom: 2%; right: 1%; z-index: 100;" onclick="closeNotifRegister()">
+            <div class="alert box-alert alert-success mb-0 d-flex align-items-center justify-content-between" style="position: relative;" role="alert">
+                <div>
+                    <div>
+                        <strong>Notification</strong>
+                    </div>
+                    <p class="pb-0 mb-0">{{ notification.message }}</p>
+                </div>
+                <a type="button" class="btn btn-success ms-3" href="{{ notification.link }}">
+                    <span aria-hidden="true">Go</span>
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
 <section class="space-top space-extra-bottom">
     <div class="container my-5">
@@ -58,13 +76,53 @@
                         <p class="card-text">&#x2705; This bug has been fixed - 2024/06/19 &#x2705;</p>
                     </div>
                     <div class="card-body">
-                        <h5 class="card-title">&#x2795; New : Adding donation button &#x2795;</h5>
-                        <p class="card-text">&#x2705; &#x1F495; I added a donation button for people who would like to support MTG Crawler - 2024/06/19 &#x1F495; &#x2705;</p>
-                    </div>
-                    <div class="card-body">
                         <h5 class="card-title">&#x2795; New : Improved user interface and user experience (Add filter) &#x2795;</h5>
                         <p class="card-text">&#x2705; Filter is now available on MTG Crawler - 2024/06/19 &#x2705;</p>
-                        <p class="card-text">&#x2B55; I made the decision to temporarily remove the filters because it was creating major performance issues. So I'm going to remove them for the moment and rework them on my side while I fix the performance issues and can provide a pleasant experience. - 2024/06/12 &#x2B55;</p>
+                        <p class="card-text">&#x2B55; I made the decision to temporarily remove the filters because it was creating major performance issues. So I'm going to remove them for the moment and rework them on my side while I fix the performance issues and can provide a pleasant experience. - 2024/06/20 &#x2B55;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x2795; New : Improved user interface and user experience &#x2795;</h5>
+                        <p class="card-text">&#x2705; &#x1F495; I added a donation button for people who would like to support MTG Crawler - 2024/06/25 &#x1F495; &#x2705;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x2795; New : Added the “Foil” tag &#x2795;</h5>
+                        <p class="card-text">&#x2705; &#x1F495; From now on some cards will be displayed with the "Foil" tag to indicate that the prices and redirection will be made on "Foil" type cards while cards without the tag will always redirect to the normal version of this one. other tags should follow in the coming weeks. - 2024/06/26 &#x1F495; &#x2705;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x1F41E; Bug : Some cards are missing (Part 2) - 2024/06/17 &#x1F41E;</h5>
+                        <p class="card-text">&#x1F50D; After doing some checks. I noticed that some cards were still missing so I corrected the situation but it could be that there are still a few that are still slipping through the cracks. So I will actively work on resolving this issue. If you would like to give me a hand, you can use the contact form and tell me which card is missing with a link to a third-party seller or I can check the card that is missing. Thanks - 2024/06/26 &#x1F50E;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x2795; New : Editing the Home Page - 2024/06/27 &#x2795;</h5>
+                        <p class="card-text">This is only a test but in my opinion it was not necessary to directly display all the magic cards on the home page while MTG Crawler is mainly a tool which is used to find particular cards. In the future, the home page will likely be used to post magic related information, MTG Crawler updates and more. The search bar will remain where it is and will benefit from an update over the coming weeks.</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x2795; New : Improved user interface - 2024/06/28 &#x2795;</h5>
+                        <p class="card-text">&#x2705; Added the effect on foil cards to be able to tell the difference more easily. Changed the display price of cards, now the display price is the price of the lowest card in stock if it is not in stock with any seller the lowest price is displayed. &#x2705;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x2795; New : Adding new tags - 2024/07/02 &#x2795;</h5>
+                        <p class="card-text">&#x2705; Added "Textured Foil", "Serialized", "Promo" and "Prerealese Promo" tags and fixed slight display bug. &#x2705;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x1F41E; Bug : A seller is missing - 2024/07/03 &#x1F41E;</h5>
+                        <p class="card-text">&#x2705; This bug has been fixed - 2024/07/03 &#x2705;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x2795; Improved user interface (On break - Start new feature) - 2024/07/03 &#x2795;</h5>
+                        <p class="card-text">I have decided to pause the improvement of the experience/user interface for the moment because at the moment I am satisfied enough with the experience and the user interface to start working on new features.</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x2795; New : Added alert creation for unavailable cards (V1) - 2024/07/09 &#x2795;</h5>
+                        <p class="card-text">&#x2705; You can now create alerts for cards that you want but which are not available and during your next visit to MTG Crawler if the card has been found at one of the sellers you will see a notification at the bottom of the screen displayed. &#x2705;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x2795; New : Added profile creation option - 2024/07/09 &#x2795;</h5>
+                        <p class="card-text">&#x2705; You can now create an account on MTG Crawler &#x2705;</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">&#x1F41E; Bug : Unable to update data (Under surveillance) - 2024/07/05 &#x1F41E;</h5>
+                        <p class="card-text">&#x2705; This bug has been fixed but I continue to monitor it closely. - 2024/07/08 &#x2705;</p>
                     </div>
                 </div>
             </div>
@@ -79,16 +137,16 @@
                 <div class="card">
                     <h5 class="card-header">Next step with MTG Crawler</h5>
                     <div class="card-body">
+                        <h5 class="card-title">Added deck creation</h5>
+                        <p class="card-text">not start</p>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">Added deck statistics</h5>
+                        <p class="card-text">not start</p>
+                    </div>
+                    <div class="card-body">
                         <h5 class="card-title">Improved user interface and user experience</h5>
-                        <p class="card-text">Work and progress</p>
-                    </div>
-                    <div class="card-body">
-                        <h5 class="card-title">Added profile creation</h5>
-                        <p class="card-text">Not start</p>
-                    </div>
-                    <div class="card-body">
-                        <h5 class="card-title">Creating custom alerts for cards</h5>
-                        <p class="card-text">Not start</p>
+                        <p class="card-text">On break</p>
                     </div>
                 </div>
             </div>
@@ -103,10 +161,10 @@
                 <div class="card">
                     <h5 class="card-header">This feature won't be available for a few months but it's a little taste of what's coming.</h5>
                     <div class="card-body">
-                        <h5 class="card-title">Added deck creation</h5>
+                        <h5 class="card-title">Adding a forum</h5>
                     </div>
                     <div class="card-body">
-                        <h5 class="card-title">Added deck statistics</h5>
+                        <h5 class="card-title">Creation of the mobile application</h5>
                     </div>
                     <div class="card-body">
                         <h5 class="card-title">More to follow ...</h5>

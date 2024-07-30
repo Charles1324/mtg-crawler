@@ -7,5 +7,5 @@ class MultizoneSpider(ShopifySpider):
 
     url = "https://multizone.ca/"
     start_urls = [
-        "https://multizone.ca/products.json?limit=200"
+        "https://multizone.ca/products.json?limit=250"
     ]

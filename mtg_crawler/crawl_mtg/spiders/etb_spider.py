@@ -7,5 +7,5 @@ class EtbSpider(ShopifySpider):
 
     url = "https://enterthebattlefield.ca/"
     start_urls = [
-        "https://enterthebattlefield.ca/products.json?limit=200"
+        "https://enterthebattlefield.ca/products.json?limit=250"
     ]

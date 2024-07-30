@@ -1,9 +1,22 @@
+from pathlib import Path
+import environ
+
+# Pour importer les variables d'environnement.
+import dotenv
+dotenv.load_dotenv()
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = environ.Env()
+environ.Env.read_env(env_file=str(BASE_DIR / "crawl_mtg" / ".env"))
+
 import os
 import sys
 import django
 
 # Django Integration
-sys.path.append("/home/SpiderKing1324/mtg-crawler/mtg_crawler")
+sys.path.append(env("PATH"))
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
@@ -23,7 +36,13 @@ NEWSPIDER_MODULE = "crawl_mtg.spiders"
 
 
 # Crawl responsibly by identifying yourself (and your website) on the user-agent
-#USER_AGENT = "crawl_mtg (+http://www.yourdomain.com)"
+USER_AGENT = [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.1 Safari/605.1.15',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 13_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.1 Safari/605.1.15'
+]
 
 # Obey robots.txt rules
 ROBOTSTXT_OBEY = True
@@ -59,9 +78,10 @@ CONCURRENT_REQUESTS = 32
 
 # Enable or disable downloader middlewares
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
-#DOWNLOADER_MIDDLEWARES = {
-#    "crawl_mtg.middlewares.CrawlMtgDownloaderMiddleware": 543,
-#}
+DOWNLOADER_MIDDLEWARES = {
+   "crawl_mtg.middlewares.UARotatorMiddleware" : 400,
+   "crawl_mtg.middlewares.CrawlMtgDownloaderMiddleware": 543,
+}
 
 # Enable or disable extensions
 # See https://docs.scrapy.org/en/latest/topics/extensions.html

@@ -7,5 +7,5 @@ class CardCasterSpider(ShopifySpider):
 
     url = "https://cardcastergames.com/"
     start_urls = [
-        "https://cardcastergames.com/products.json?limit=200"
+        "https://cardcastergames.com/products.json?limit=250"
     ]

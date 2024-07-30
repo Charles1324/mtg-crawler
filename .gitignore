@@ -154,3 +154,7 @@ media
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Python,Django
 mtg_crawler/home/__pycache__/models.cpython-311.pyc
+data.ms/indexes/4f2faba4-204f-4ac6-ba77-c1d2ec0ab14c/data.mdb
+meilisearch.exe
+data.ms/auth/data.mdb
+mtg_crawler/mtg_crawler/settings.py

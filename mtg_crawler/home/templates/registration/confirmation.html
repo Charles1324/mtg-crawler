@@ -1,0 +1,27 @@
+{% extends "home/base.html" %}
+{% load static %}
+
+{% block title %}Confirmation{% endblock %}
+
+{% block content %}
+<section class="space-top space-extra-bottom" style="height: 83vh;">
+    <div class="container mt-5 h-100">
+        <div class="d-flex justify-content-center align-items-center h-100">
+            <div class="text-center">
+
+                <h3 style="color: var(--white-color);">Forgotten password</h3>
+
+                <div id="error">
+                </div>
+
+                <div class="alert alert-success d-flex align-items-center justify-content-between" role="alert">
+                    <div>
+                        Your password reset email has been sent. Please check your email and spam.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

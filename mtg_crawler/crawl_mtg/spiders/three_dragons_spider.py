@@ -7,5 +7,5 @@ class ThreeDragonsSpider(ShopifySpider):
 
     url = "https://www.3dragons.ca/"
     start_urls = [
-        "https://www.3dragons.ca/products.json?limit=200"
+        "https://www.3dragons.ca/products.json?limit=250"
     ]

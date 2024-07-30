@@ -7,5 +7,5 @@ class GamezillaSpider(ShopifySpider):
 
     url = "https://gamezilla.ca/"
     start_urls = [
-        "https://gamezilla.ca/products.json?limit=200"
+        "https://gamezilla.ca/products.json?limit=250"
     ]
