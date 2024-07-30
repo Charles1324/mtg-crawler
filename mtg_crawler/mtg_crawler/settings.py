@@ -12,21 +12,20 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 from pathlib import Path
 import environ
 
-import sshtunnel
-
 # Pour importer les variables d'environnement.
 import dotenv
 dotenv.load_dotenv()
 
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env()
 environ.Env.read_env(env_file=str(BASE_DIR / "mtg_crawler" / ".env"))
 
-# SECURE_SSL_REDIRECT = True
-# SESSION_COOKIE_SECURE = True
-# CSRF_COOKIE_SECURE = True
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
@@ -38,6 +37,7 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = env.bool("DEBUG")
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+
 
 # Application definition
 
@@ -86,26 +86,16 @@ WSGI_APPLICATION = 'mtg_crawler.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-ssh_tunnel = sshtunnel.SSHTunnelForwarder(
-    ssh_address_or_host=('ssh.pythonanywhere.com', 22),
-    ssh_username='SpiderKing1324',
-    ssh_password='Lvi4y36ez9OMb!-r',
-    remote_bind_address=('SpiderKing1324.mysql.pythonanywhere-services.com', 3306),
-)
-ssh_tunnel.start()
-
 DATABASES = {
     'default': {
         'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line
-        'NAME'    : "SpiderKing1324$mtg_crawler",                 # <-- UPDATED line
-        'USER'    : "SpiderKing1324",                     # <-- UPDATED line
-        'PASSWORD': "3sGm47Ssa_q@3_X0",              # <-- UPDATED line
-        'HOST'    : "127.0.0.1",                # <-- UPDATED line
-        'PORT'    : ssh_tunnel.local_bind_port,
+        'NAME'    : env("NAME"),                 # <-- UPDATED line
+        'USER'    : env("USER"),                     # <-- UPDATED line
+        'PASSWORD': env("PASSWORD"),              # <-- UPDATED line
+        'HOST'    : env("HOST"),                # <-- UPDATED line
+        'PORT'    : env("PORT"),
     }
 }
-
-
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_USE_TLS = True
