@@ -68,8 +68,8 @@
                     <div class="profil-margin">
     
                         <div class="row text-center">
-                            <a class="link-light link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="/editprofil">Modifier mon profil</a>
-                            <a class="link-light link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="/changepassword">Changer mon mot de passe</a>
+                            <a class="link-light link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="/editprofil">Edit my profile</a>
+                            <a class="link-light link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" href="/changepassword">Change my password</a>
                         </div>
     
                     </div>
@@ -86,15 +86,15 @@
                             <div class="modal-dialog">
                                 <div class="modal-content" style="background-color: white">
                                     <div class="modal-header">
-                                        <h5 class="modal-title text-dark" id="exampleModalLabel">Supprimer mon compte</h5>
+                                        <h5 class="modal-title text-dark" id="exampleModalLabel">Delete my account</h5>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
                                     <div class="modal-body text-dark">
-                                        Etes-vous sur de vouloir supprimer votre compte.<br /><br />Tout vos informations seront perdu!
+                                        Are you sure you want to delete your account.<br /><br />All your information will be lost!
                                     </div>
                                     <div class="modal-footer">
-                                        <a href="{% url 'profil' %}" class="btn btn-success" data-bs-dismiss="modal">Annuler</a>
-                                        <a href="/deleteaccount" class="btn btn-danger">Supprimer</a>
+                                        <a href="{% url 'profil' %}" class="btn btn-success" data-bs-dismiss="modal">Cancel</a>
+                                        <a href="/deleteaccount" class="btn btn-danger">Delete</a>
                                     </div>
                                 </div>
                             </div>
