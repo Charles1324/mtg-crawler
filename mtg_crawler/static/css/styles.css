@@ -10857,3 +10857,15 @@ textarea.form-control-lg {
     display: none !important;
   }
 }
+
+
+
+/* MY STYLE */
+
+.suggestions-style{
+  background-color: None!important;
+}
+
+.suggestions-style:hover{
+  background-color: gray!important;
+}

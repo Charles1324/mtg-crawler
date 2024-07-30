@@ -1,5 +1,4 @@
 import re
-import meilisearch
 import datetime
 import json
 from django.conf import settings
@@ -34,53 +33,6 @@ def home(request):
     if request.user.is_authenticated:
         notification = notifications(request.user.id)
 
-    client = meilisearch.Client('http://127.0.0.1:7700')
-    index = client.get_index('CardsInfos')
-    index.delete_all_documents()
-    
-    cards = CardsInfos.objects.all()
-    print("-"*50)
-    qty_add = 0
-    documents = []
-    for card in cards:
-        documents.append({
-            "card_info_id": card.card_info_id,
-            "id" : card.card_info_id,
-            "scryfall_id": card.scryfall_id,
-            "card_info_name": card.card_info_name,
-            "card_info_image": card.card_info_image,
-            "card_info_cost": card.card_info_cost,
-            "card_info_power": card.card_info_power,
-            "card_info_toughness": card.card_info_toughness,
-            "card_info_type": card.card_info_type,
-            "card_info_color_fk": card.card_info_color_fk.color_id,
-            "card_info_rarity_fk": card.card_info_rarity_fk.rarity_id,
-            "card_info_set_fk": card.card_info_set_fk.set_id,
-        })
-
-        if len(documents) == 1000:
-            try:
-                client = meilisearch.Client('http://127.0.0.1:7700')
-                index = client.get_index('CardsInfos')
-                index.add_documents(documents)
-                qty_add += len(documents)
-                print("-"*50)
-                print(f"BULK ADD - {qty_add}")
-                print("-"*50)
-                documents = []
-            except: 
-                print("*"*50)
-                print(f"ERROR!!!!!!!!!!!!!!")
-                print("*"*50)
-
-    client = meilisearch.Client('http://127.0.0.1:7700')
-    index = client.get_index('CardsInfos')
-    index.add_documents(documents)
-    qty_add += len(documents)
-    print("-"*50)
-    print(f"BULK ADD - {qty_add} - END")
-    print("-"*50)
-
     data = {
         "home_page" : True,
         "notification" : notification
@@ -96,46 +48,9 @@ def escape_special_characters(text):
 def search_cards(request, card_name):
     no_card_found = False
 
-    ## READ
-    print("-"*50)
-    
-    # client = meilisearch.Client('http://127.0.0.1:7700')
-    # index = client.get_index('CardsInfos')
-    # index.delete_all_documents()
+    cards = CardsInfos.objects.filter(card_info_name__icontains=card_name)
 
-    cards = CardsInfos.meilisearch.search(card_name)
-    print(cards)
-    print("-"*50)
-
-    # cards = []
     all_cards, page_obj = FindAllUniqueCard.find(request.GET.get("page", 1), cards)
-
-    ## ADD
-    if all_cards == []:
-        forest = CardsInfos.objects.filter(card_info_name__icontains=card_name)
-        print("-"*50)
-        documents = []
-        for card in forest:
-            documents.append({
-                "card_info_id": card.card_info_id,
-                "id" : card.card_info_id,
-                "scryfall_id": card.scryfall_id,
-                "card_info_name": card.card_info_name,
-                "card_info_image": card.card_info_image,
-                "card_info_cost": card.card_info_cost,
-                "card_info_power": card.card_info_power,
-                "card_info_toughness": card.card_info_toughness,
-                "card_info_type": card.card_info_type,
-                "card_info_color_fk": card.card_info_color_fk.color_id,
-                "card_info_rarity_fk": card.card_info_rarity_fk.rarity_id,
-                "card_info_set_fk": card.card_info_set_fk.set_id,
-            })
-        
-        client = meilisearch.Client('http://127.0.0.1:7700')
-        index = client.get_index('CardsInfos')
-        index.add_documents(documents)
-        print("Carte ajouter")
-        print("-"*50)
 
     next_page, next, prev_page, prev = FindAllUniqueCard.paginator_management(page_obj)
 
@@ -145,7 +60,7 @@ def search_cards(request, card_name):
     return all_cards, page_obj, next_page, next, prev_page, prev, no_card_found
 
 def search(request):
-    card_name = escape_special_characters(request.POST.get("search_card", ""))
+    card_name = request.POST.get("search_card", "")
 
     all_cards, page_obj, next_page, next, prev_page, prev, no_card_found = search_cards(request, card_name)
 
@@ -171,7 +86,7 @@ def search(request):
 def suggest_cards(request):
     query = request.GET.get('q', '')
     if query:
-        results = CardsInfos.meilisearch.search(query)
+        results = CardsInfos.objects.filter(card_info_name__icontains=query)
         suggestions = [{"id": hit.card_info_id, "name": hit.card_info_name, "image": hit.card_info_image} for hit in results[:5]]
         return JsonResponse(suggestions, safe=False)
     return JsonResponse([], safe=False)
@@ -179,7 +94,7 @@ def suggest_cards(request):
 
 def search_card(request, card_info_id):
     card_info = CardsInfos.objects.get(card_info_id=card_info_id)
-    card_name = escape_special_characters(card_info.card_info_name)
+    card_name = card_info.card_info_name
 
     all_cards, page_obj, next_page, next, prev_page, prev, no_card_found = search_cards(request, card_name)
 

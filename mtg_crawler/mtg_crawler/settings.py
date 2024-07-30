@@ -50,21 +50,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    "django_meili",
     'home.apps.HomeConfig',
 ]
-
-MEILISEARCH = {
-    'HTTPS': False, # Whether HTTPS is enabled for the meilisearch server
-    'HOST': 'localhost', # The host for the meilisearch server
-    'MASTER_KEY': None, # The master key for meilisearch. See https://www.meilisearch.com/docs/learn/security/basic_security for more detail
-    'PORT': 7700, # The port for the meilisearch server
-    'TIMEOUT': None, # The timeout to wait for when using sync meilisearch server
-    'CLIENT_AGENTS': None, # The client agents for the meilisearch server
-    'DEBUG': DEBUG, # Whether to throw exceptions on failed creation of documents
-    'SYNC': False, # Whether to execute operations to meilisearch in a synchronous manner (waiting for each rather than letting the task queue operate)
-    'OFFLINE': True, # Whether to make any http requests for the application.
-}
 
 
 MIDDLEWARE = [

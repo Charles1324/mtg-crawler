@@ -40,12 +40,14 @@
             <div class="input-group mb-3">
                 <form method="post" action="{% url 'search' %}" class="input-group mb-3">
                     {% csrf_token %}
-                    <input type="text" class="form-control" id="search_card" name="search_card" placeholder="Search card..." aria-label="Search card" aria-describedby="basic-addon2">
+                    <input type="text" class="form-control" style="z-index: 201; border-radius: 0.5rem;" id="search_card" name="search_card" placeholder="Search card..." aria-label="Search card" aria-describedby="basic-addon2">
                     <div class="input-group-append">
-                        <button class="btn btn-outline-dark" type="submit">Search</button>
+                        <button class="btn btn-outline-dark ms-2" style="z-index: 202; border-radius: 0.5rem;" type="submit">Search</button>
                     </div>
                 </form>
-                <ul style="z-index: 200; background-color: white; position: absolute; top: 38px; width: 100%;" class="p-3" id="suggestions"></ul>
+                <ul style="z-index: 200; background-color: white; position: absolute; top: 38px; width: 100%;" class="p-3" id="suggestions">
+                    
+                </ul>
             </div>
  
             
@@ -189,7 +191,7 @@
                     success: function(data) {
                         $('#suggestions').empty();
                         data.forEach(function(item) {
-                            $('#suggestions').append('<li class="list-group-item pb-1"><a href="/search/' + item.id + '"><img class="me-2" style="max-width: 50px;" src="' + item.image + '" alt="' + item.name + '">' + item.name + '</a></li>');
+                            $('#suggestions').append('<li class="list-group-item pb-1"><a href="/search/' + item.id + '" class="nav-link active suggestions-style p-1"><img class="me-2" style="max-width: 50px;" src="' + item.image + '" alt="' + item.name + '">' + item.name + '</a></li>');
                         });
                     }
                 });
@@ -200,3 +202,4 @@
     });
     </script>
 {% endblock%}
+

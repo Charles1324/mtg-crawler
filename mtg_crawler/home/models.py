@@ -1,4 +1,3 @@
-from django_meili.models import IndexMixin # type: ignore
 from django.db import models
 
 # Create your models here.
@@ -130,7 +129,7 @@ class CardsRarity(models.Model):
         db_table = 'cards_rarity'
 
 
-class CardsInfos(IndexMixin, models.Model):
+class CardsInfos(models.Model):
     card_info_id = models.AutoField(primary_key=True)
     scryfall_id = models.TextField(blank=True, null=True)
     card_info_name = models.TextField()
@@ -149,18 +148,6 @@ class CardsInfos(IndexMixin, models.Model):
     class Meta:
         managed = False
         db_table = 'cards_infos'
-        
-        verbose_name = "CardsInfos"
-        verbose_name_plural = "CardsInfoss"
-
-    class MeiliMeta:
-        filterable_fields = ("card_info_name",)
-        searchable_fields = ("card_info_id", "id", "scryfall_id", "card_info_name", "card_info_image", 
-                            "card_info_cost", "card_info_power", "card_info_toughness", 
-                            "card_info_type", "card_info_color_fk", "card_info_rarity_fk", "card_info_set_fk")
-        displayed_fields = ("card_info_id", "id", "scryfall_id", "card_info_name", "card_info_image", 
-                            "card_info_cost", "card_info_power", "card_info_toughness", 
-                            "card_info_type", "card_info_color_fk", "card_info_rarity_fk", "card_info_set_fk")
 
 
 class Cards(models.Model):
