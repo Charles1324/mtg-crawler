@@ -40,7 +40,11 @@
             <div class="row gx-4 gx-lg-5 align-items-start">
                 <div class="col-md-6 mb-5{% if is_foil %} is-foil{% endif %}">
                     <div class="{% if is_foil %}element-foil{% endif %}" style="position: relative;">
-                        <img class="card-img-top mb-md-0" style="border-radius: 0.75rem;" src="{{ card.card_fk.card_info_image }}" alt="..." />
+                        {% if dual_face %}
+                            <img onmouseover="recto_verso(this)" onmouseout="recto_verso(this)" data-other-img="{{ card_images.1 }}" class="card-img-top mb-md-0" style="border-radius: 0.75rem;" src="{{ card_images.0 }}" alt="..." />
+                        {% else %}
+                            <img class="card-img-top mb-md-0" style="border-radius: 0.75rem;" src="{{ card.card_fk.card_info_image }}" alt="..." />
+                        {% endif %}
                     </div>
                 </div>
                 <div class="col-md-6">

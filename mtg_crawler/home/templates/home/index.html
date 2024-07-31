@@ -100,7 +100,11 @@
                                 <!-- Product image-->
                                 <div class="{% if card.is_foil %}is-foil{% endif %}">
                                     <div class="{% if card.is_foil %}element-foil-index{% endif %}" style="position: relative;">
-                                        <img class="card-img-top" style="border-radius: 0.25rem;" src="{{ card.card_image }}" alt="{{ card.card_info_name }}" />
+                                        {% if card.dual_face %}
+                                            <img onmouseover="recto_verso(this)" onmouseout="recto_verso(this)" id="recto" class="card-img-top" data-other-img="{{ card.card_image.1 }}" style="border-radius: 0.25rem; display: block;" src="{{ card.card_image.0 }}" alt="{{ card.card_info_name }}" />
+                                        {% else %}
+                                            <img class="card-img-top" style="border-radius: 0.25rem;" src="{{ card.card_image }}" alt="{{ card.card_info_name }}" />
+                                        {% endif %}
                                     </div>
                                 </div>
                                 <!-- Product details-->

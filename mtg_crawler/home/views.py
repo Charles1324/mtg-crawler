@@ -62,7 +62,7 @@ def search_cards(request, card_name):
 
 def search(request):
     card_name = request.POST.get("search_card", "")
-    
+
     return redirect("search_card_by_name", card_name)
 
 
@@ -184,9 +184,17 @@ def card_detail(request, card_id):
             return "(Foil)"
         
         return False
+    
+    dual_face = "," in card.card_fk.card_info_image
+    card_images = []
+    if dual_face:
+        card_images = card.card_fk.card_info_image.split(",")
+        print(card_images)
 
     data = {
         "card" : card,
+        "dual_face" : dual_face,
+        "card_images" : card_images,
         "all_vendor" : all_same_cards,
         "is_available" : is_available,
         "vendor_table" : vendor_table,

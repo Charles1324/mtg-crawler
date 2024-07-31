@@ -18,3 +18,11 @@ function showMore(){
 
     }
 }
+
+function recto_verso(x){
+    other_img = x.getAttribute("data-other-img");
+    actual_img = x.src;
+    x.setAttribute("data-other-img", actual_img);
+    x.src = other_img;
+    console.log(x.src)
+}

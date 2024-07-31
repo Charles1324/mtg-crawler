@@ -69,6 +69,12 @@ class FindAllUniqueCard():
                 return "(Foil)"
             
             return False
+        
+        def get_image(is_dual_face, image):
+            if is_dual_face:
+                return image.split(",")
+            else:
+                return image
 
         # Parcours des cartes pour les regrouper par leur identifiant unique
         for card_db in cards_db:
@@ -76,11 +82,14 @@ class FindAllUniqueCard():
 
             # Si la carte n'existe pas encore dans le dictionnaire, l'ajouter
             if card_key not in unique_cards:
+                dual_face = "," in card_db.card_fk.card_info_image
+                
                 unique_cards[card_key] = {
                     "card_id": card_db.card_id,
                     "card_info_name": card_db.card_fk.card_info_name,
                     "card_price": price_average(card_db, card_db.card_foil),
-                    "card_image": card_db.card_fk.card_info_image,
+                    "dual_face": "," in card_db.card_fk.card_info_image,
+                    "card_image": get_image(dual_face, card_db.card_fk.card_info_image),
                     "is_foil": card_db.card_foil,
                     "add_in_title": add_in_title(card_db),
                     "is_available": check_is_available(card_db, card_db.card_foil)  # Ajout du champ de disponibilité
