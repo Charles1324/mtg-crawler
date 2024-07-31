@@ -4,7 +4,7 @@
 # https://docs.scrapy.org/en/latest/topics/items.html
 
 from scrapy_djangoitem import DjangoItem
-from home.models import CardsInfos, Cards, CardsSets, Vendors, Language, CardsConditions
+from home.models import CardsInfos, Cards, CardsSets, Vendors, Language, CardsConditions, CardsColors, CardsRarity
 
 
 class CardsInfosItem(DjangoItem):
@@ -24,3 +24,9 @@ class LanguageItem(DjangoItem):
 
 class CardsConditionsItem(DjangoItem):
     django_model = CardsConditions
+
+class CardsColorsItem(DjangoItem):
+    django_model = CardsColors
+
+class CardsRarityItem(DjangoItem):
+    django_model = CardsRarity

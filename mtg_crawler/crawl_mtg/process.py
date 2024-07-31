@@ -25,6 +25,10 @@ from spiders.boutique_awesome_spider import BoutiqueAwesomeSpider
 from spiders.gamezilla_spider import GamezillaSpider
 #from spiders.cartes_leo_spider import CartesLeoSpider # Ne souhaite pas être sur MTG Crawler "Qu'il mange un cris de char de marde!" - 2024/07/05 (S'il souhait revenir il va devoir $$$$)
 
+from spiders.scryfall_spider import ScryfallCardsSpider
+from spiders.scryfall_spider import ScryfallSetsSpider
+
+
 logging.getLogger('scrapy').setLevel(logging.DEBUG)
 logging.getLogger('scrapy').propagate = False
 
@@ -48,7 +52,7 @@ all_spiders = [
 ]
 
 #all_spiders = [
-#    LaCrypteSpider,
+#    ScryfallCardsSpider, ScryfallSetsSpider
 #]
 
 batch_size = 2
