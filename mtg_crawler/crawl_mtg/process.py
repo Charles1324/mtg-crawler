@@ -36,28 +36,32 @@ install_reactor("twisted.internet.asyncioreactor.AsyncioSelectorReactor")
 settings = get_project_settings()
 process = CrawlerProcess(settings)
 
-# all_spiders = [
-#     VortexGamesSpider, ThreeDragonsSpider, TheMythicStoreSpider, RedDragonSpider,
-#     NorthOfExileGamesSpider, HouseOfTheCardsSpider, SilverGoblinSpider, MultizoneSpider,
-#     LeCoinDuJeuSpider, LeChevalierSpider, KingdomOfTheTitansSpider, EtbSpider,
-#     CardCasterSpider, AbyssGameStoreSpider,LaCrypteSpider,
-# ]
-
 all_spiders = [
+    TheMythicStoreSpider, RedDragonSpider,
+    SilverGoblinSpider, MultizoneSpider,
+    NorthOfExileGamesSpider, HouseOfTheCardsSpider,
+    LeCoinDuJeuSpider, LeChevalierSpider,
+    KingdomOfTheTitansSpider, EtbSpider,
+    CardCasterSpider, AbyssGameStoreSpider,
+    VortexGamesSpider, ThreeDragonsSpider,
     LaCrypteSpider,
 ]
 
-batch_size = 4
+#all_spiders = [
+#    LaCrypteSpider,
+#]
+
+batch_size = 2
 
 @defer.inlineCallbacks
 def run_batches():
     for i in range(0, len(all_spiders), batch_size):
         batch = all_spiders[i:i + batch_size]
-        print(f"Running batch: {[spider.__name__ for spider in batch]}")
+        print(f"Running batch: {[spider.__name__ for spider in batch]}", flush=True)
         for spider in batch:
             process.crawl(spider)
         yield process.join()
-    
+
     reactor.stop()
 
 if __name__ == '__main__':

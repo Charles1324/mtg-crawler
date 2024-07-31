@@ -36,10 +36,10 @@ def extract_card_name_and_set(card):
         collector_number = card["variants"][0]["sku"].split("-")[1].split('//')[0]
         if not collector_number.isdigit():
             raise ValueError
-    except (IndexError, ValueError):
+    except:
         try:
             collector_number = card["variants"][0]["sku"].split("-")[2].split('//')[0].strip()
-        except IndexError:
+        except:
             collector_number = "999999999999"
 
     # Modify collector number based on card attributes

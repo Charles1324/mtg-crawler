@@ -7,7 +7,7 @@ from scrapy.utils.reactor import install_reactor
 import os
 import django
 import sys
-sys.path.append("C:/Users/charl/OneDrive/Bureau/mtg-crawler/mtg_crawler")
+sys.path.append("/home/SpiderKing1324/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
 django.setup()
 
@@ -23,6 +23,10 @@ class ShopifySpider(scrapy.Spider):
     page = 1
 
     element_check = 0
+
+    custom_settings = {
+            "REQUEST_FINGERPRINTER_IMPLEMENTATION": "2.7"
+        }
 
     def create_card_item(self, card_info, card_serialized, card_textured, card_promo, card_prerelease_promo, card_handle, variant, available=True):
         try:
@@ -47,14 +51,14 @@ class ShopifySpider(scrapy.Spider):
                 }
         except Exception as ex:
             self.logger.error(f"Error creating card item: {ex}, {variant['title']}")
-            return None
+            return
 
     def find_variant(self, variants, foil, first=False):
         for variant in variants:
             if (foil and "Foil" in variant["title"]) or (not foil and "Foil" not in variant["title"]) and variant["price"] != "0":
                 if first or variant["available"]:
                     return variant
-        return None
+        return
 
 
     def parse(self, response):

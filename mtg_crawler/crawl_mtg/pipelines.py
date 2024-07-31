@@ -17,9 +17,10 @@ class CrawlMtgPipeline(object):
     def connect(self):
         try:
             self.conn = mysql.connector.connect(
-                host = "localhost",
-                user = "root",
-                database = "mtg_crawler"
+                host = "SpiderKing1324.mysql.pythonanywhere-services.com",
+                user = "SpiderKing1324",
+                password = "3sGm47Ssa_q@3_X0",
+                database = "SpiderKing1324$mtg_crawler"
             )
 
             self.cur = self.conn.cursor(buffered=True)
@@ -48,7 +49,7 @@ class CrawlMtgPipeline(object):
         # Preparing the SELECT statement
         self.select_query = """
             SELECT card_id, card_condition_fk, card_price, card_available
-            FROM cards 
+            FROM cards
             WHERE second_id = %s
         """
 
@@ -112,11 +113,13 @@ class CrawlMtgPipeline(object):
                     card_id
                 ))
 
+            if self.items_is_update == 5000:
+                self.crawler.engine.close_spider(self, 'Stop spider')
 
             self.conn.commit()
             self.items_to_update.clear()
             print("-"*50)
-            print(f"UPDATE : GOOD - {self.items_is_update} - {vendor}")
+            print(f"UPDATE : GOOD - {self.items_is_update} - {vendor}", flush=True)
             print("-"*50)
 
         except mysql.connector.Error as e:
@@ -169,10 +172,13 @@ class CrawlMtgPipeline(object):
                 ))
 
 
+            if self.items_is_add == 6000:
+                self.crawler.engine.close_spider(self, 'Stop spider')
+
             self.conn.commit()
             self.items_to_add.clear()
             print("-"*50)
-            print(f"ADD : GOOD - {self.items_is_add} - {vendor}")
+            print(f"ADD : GOOD - {self.items_is_add} - {vendor}", flush=True)
             print("-"*50)
 
         except mysql.connector.Error as e:
@@ -188,7 +194,7 @@ class CrawlMtgPipeline(object):
         if len(self.items_to_add) > 0:
             self.items_is_add += len(self.items_to_add)
             self.bulk_add()
-            
+
         self.cur.close()
         self.conn.close()
 
