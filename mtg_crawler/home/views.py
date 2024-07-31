@@ -59,27 +59,11 @@ def search_cards(request, card_name):
 
     return all_cards, page_obj, next_page, next, prev_page, prev, no_card_found
 
+
 def search(request):
     card_name = request.POST.get("search_card", "")
-
-    all_cards, page_obj, next_page, next, prev_page, prev, no_card_found = search_cards(request, card_name)
-
-    notification = None
-    if request.user.is_authenticated:
-        notification = notifications(request.user.id)
-
-    data = {
-        "page_obj": page_obj,
-        "all_cards": all_cards,
-        "next_page": next_page,
-        "next": next,
-        "prev_page": prev_page,
-        "prev": prev,
-        "no_card_found": no_card_found,
-        "notification" : notification
-    }
-
-    return render(request, "home/index.html", data)
+    
+    return redirect("search_card_by_name", card_name)
 
 
 @require_GET
@@ -92,7 +76,7 @@ def suggest_cards(request):
     return JsonResponse([], safe=False)
 
 
-def search_card(request, card_info_id):
+def search_card_by_id(request, card_info_id):
     card_info = CardsInfos.objects.get(card_info_id=card_info_id)
     card_name = card_info.card_info_name
 
@@ -114,6 +98,28 @@ def search_card(request, card_info_id):
     }
 
     return render(request, "home/index.html", data)
+
+
+def search_card_by_name(request, card_info_name):
+    all_cards, page_obj, next_page, next, prev_page, prev, no_card_found = search_cards(request, card_info_name)
+
+    notification = None
+    if request.user.is_authenticated:
+        notification = notifications(request.user.id)
+
+    data = {
+        "page_obj": page_obj,
+        "all_cards": all_cards,
+        "next_page": next_page,
+        "next": next,
+        "prev_page": prev_page,
+        "prev": prev,
+        "no_card_found": no_card_found,
+        "notification" : notification
+    }
+
+    return render(request, "home/index.html", data)
+
 
 def card_detail(request, card_id):
     notification = None
