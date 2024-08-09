@@ -14,6 +14,7 @@ class CrawlMtgPipeline(object):
         self.connect()
         self.prepare_statements()
 
+
     def connect(self):
         try:
             self.conn = mysql.connector.connect(
@@ -33,17 +34,19 @@ class CrawlMtgPipeline(object):
 
             self.email_for_send_alert = []
         except Exception as e:
-            print(f"Error connecting to MySQL: {e}")
+            print(f"Error connecting to MySQL: {e}", flush=True)
+
 
     def reconnect(self):
         try:
             self.conn.ping(reconnect=True, attempts=3, delay=5)
         except InterfaceError as e:
-            print(f"Reconnecting to MySQL: {e}")
+            print(f"Reconnecting to MySQL: {e}", flush=True)
             self.connect()
         except Error as e:
-            print(f"Error pinging MySQL: {e}")
+            print(f"Error pinging MySQL: {e}", flush=True)
             self.connect()
+
 
     def prepare_statements(self):
         # Preparing the SELECT statement
@@ -53,13 +56,14 @@ class CrawlMtgPipeline(object):
             WHERE second_id = %s
         """
 
+
     def process_item(self, item, spider):
         try:
             self.reconnect()
             self.cur.execute(self.select_query, (item['second_id'],))
             result = self.cur.fetchone()
         except Exception as e:
-            spider.logger.error(f"Error processing item: {e}")
+            spider.logger.error(f"Error processing item: {e}", flush=True)
             return item
 
         if result:
@@ -72,19 +76,19 @@ class CrawlMtgPipeline(object):
 
                 if len(self.items_to_update) >= self.num_bulk:
                     self.items_is_update += len(self.items_to_update)
-                    self.bulk_update()
+                    self.bulk_update(spider)
 
         else:
             self.items_to_add.append(item)
 
             if len(self.items_to_add) >= self.num_bulk:
                 self.items_is_add += len(self.items_to_add)
-                self.bulk_add()
+                self.bulk_add(spider)
 
         return item
 
 
-    def bulk_update(self):
+    def bulk_update(self, spider):
         if not self.items_to_update:
             return
 
@@ -114,21 +118,22 @@ class CrawlMtgPipeline(object):
                 ))
 
             if self.items_is_update == 5000:
-                self.crawler.engine.close_spider(self, 'Stop spider')
+                spider.crawler.engine.close_spider(spider, 'Max updates reached')
 
             self.conn.commit()
             self.items_to_update.clear()
-            print("-"*50)
+            print("-"*50, flush=True)
             print(f"UPDATE : GOOD - {self.items_is_update} - {vendor}", flush=True)
-            print("-"*50)
+            print("-"*50, flush=True)
 
         except mysql.connector.Error as e:
             self.conn.rollback()
-            print("*"*100)
-            print(f"Error during bulk update: {e}")
-            print("*"*100)
+            print("*"*100, flush=True)
+            print(f"Error during bulk update: {e}", flush=True)
+            print("*"*100, flush=True)
 
-    def bulk_add(self):
+
+    def bulk_add(self, spider):
         if not self.items_to_add:
             return
 
@@ -173,27 +178,27 @@ class CrawlMtgPipeline(object):
 
 
             if self.items_is_add == 6000:
-                self.crawler.engine.close_spider(self, 'Stop spider')
+                spider.crawler.engine.close_spider(spider, 'Max add reached')
 
             self.conn.commit()
             self.items_to_add.clear()
-            print("-"*50)
+            print("-"*50, flush=True)
             print(f"ADD : GOOD - {self.items_is_add} - {vendor}", flush=True)
-            print("-"*50)
+            print("-"*50, flush=True)
 
         except mysql.connector.Error as e:
             self.conn.rollback()
-            print("*"*100)
-            print(f"Error during bulk add: {e}")
-            print("*"*100)
+            print("*"*100, flush=True)
+            print(f"Error during bulk add: {e}", flush=True)
+            print("*"*100, flush=True)
 
     def close_spider(self, spider):
         if len(self.items_to_update) > 0:
             self.items_is_update += len(self.items_to_update)
-            self.bulk_update()
+            self.bulk_update(spider)
         if len(self.items_to_add) > 0:
             self.items_is_add += len(self.items_to_add)
-            self.bulk_add()
+            self.bulk_add(spider)
 
         self.cur.close()
         self.conn.close()

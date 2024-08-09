@@ -18,7 +18,7 @@ class ScryfallCardsSpider(scrapy.Spider):
     page = 1
 
     url = "api.scryfall.com"
-    start_urls = ["https://api.scryfall.com/cards/search?q=set:blc&unique=prints"] # Changer l'abrv du set ici
+    start_urls = ["https://api.scryfall.com/cards/search?q=set:pblb&unique=prints&page=1"] # Changer l'abrv du set ici
 
     custom_settings = {
         'ITEM_PIPELINES': {

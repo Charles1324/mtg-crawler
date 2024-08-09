@@ -16,13 +16,13 @@ from spiders.le_coin_du_jeu_spider import LeCoinDuJeuSpider
 from spiders.multizone_spider import MultizoneSpider
 from spiders.silver_goblin_spider import SilverGoblinSpider
 from spiders.house_of_the_cards_spider import HouseOfTheCardsSpider
-from spiders.north_of_exile_games_spider import NorthOfExileGamesSpider
 from spiders.red_dragon_spider import RedDragonSpider
 from spiders.the_mythic_store_spider import TheMythicStoreSpider
 from spiders.three_dragons_spider import ThreeDragonsSpider
 from spiders.vortex_games_spider import VortexGamesSpider
 from spiders.boutique_awesome_spider import BoutiqueAwesomeSpider
 from spiders.gamezilla_spider import GamezillaSpider
+#from spiders.north_of_exile_games_spider import NorthOfExileGamesSpider # !!!!!!!! A fermer définitivement !!!!!!!!
 #from spiders.cartes_leo_spider import CartesLeoSpider # Ne souhaite pas être sur MTG Crawler "Qu'il mange un cris de char de marde!" - 2024/07/05 (S'il souhait revenir il va devoir $$$$)
 
 from spiders.scryfall_spider import ScryfallCardsSpider
@@ -41,14 +41,13 @@ settings = get_project_settings()
 process = CrawlerProcess(settings)
 
 all_spiders = [
+    ThreeDragonsSpider, SilverGoblinSpider,
+    MultizoneSpider, LaCrypteSpider,
     TheMythicStoreSpider, RedDragonSpider,
-    SilverGoblinSpider, MultizoneSpider,
-    NorthOfExileGamesSpider, HouseOfTheCardsSpider,
-    LeCoinDuJeuSpider, LeChevalierSpider,
-    KingdomOfTheTitansSpider, EtbSpider,
-    CardCasterSpider, AbyssGameStoreSpider,
-    VortexGamesSpider, ThreeDragonsSpider,
-    LaCrypteSpider,
+    HouseOfTheCardsSpider, LeCoinDuJeuSpider,
+    LeChevalierSpider, KingdomOfTheTitansSpider,
+    EtbSpider, CardCasterSpider,
+    AbyssGameStoreSpider, VortexGamesSpider,
 ]
 
 #all_spiders = [
