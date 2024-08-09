@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Cards{% endblock %}
+
+{% block content %}
+
+<section id="services-section" class="hidden">
+    <!-- Services -->
+    <div id="service-list" class="mt-3">
+        <h3>Cards</h3>
+        <div class="tables-productsize">
+            <table class="table" id="displayprodservices">
+                <thead class="thead-static table-light">
+                    <tr>
+                        <th scope="col" style="width: 4%;" hidden>ID</th>
+                        <th scope="col" style="width: 5%;">Nom</th>
+                        <th scope="col" style="width: 20%;">Sets</th>
+                        <th scope="col" style="width: 4%;">Prix</th>
+                        <th scope="col" style="width: 4%;">Vendor</th>
+                        <th scope="col" style="width: .1%;" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for card in cards %}
+                        <tr>
+                            <td scope="col" style="width: 4%;" hidden>{{ card.card_id }}</td>
+                            <td scope="col" style="width: 5%;">{{ card.card_fk.card_info_name }}</td>
+                            <td scope="col" style="width: 20%;">{{ card.card_fk.card_info_set_fk.set_full_name }}</td>
+                            <td scope="col" style="width: 4%;">{{ card.card_price }}</td>
+                            <td scope="col" style="width: 4%;">{{ card.card_vendor_fk.vendor_name }}</td>
+                            <td scope="col" style="width: .1%;" class="text-center">Actions</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Pagination START -->
+            <div class="pagination">
+                <span class="step-links">
+                    {% if cards.has_previous %}
+                        <a href="?page=1">&laquo; first</a>
+                        <a href="?page={{ cards.previous_page_number }}">previous</a>
+                    {% endif %}
+            
+                    <span class="current">
+                        Page {{ cards.number }} of {{ cards.paginator.num_pages }}.
+                    </span>
+            
+                    {% if cards.has_next %}
+                        <a href="?page={{ cards.next_page_number }}">next</a>
+                        <a href="?page={{ cards.paginator.num_pages }}">last &raquo;</a>
+                    {% endif %}
+                </span>
+            </div>
+            <!-- Pagination END -->
+             
+        </div>
+    </div> 
+</section>
+
+{% endblock %}

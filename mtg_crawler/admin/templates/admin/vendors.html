@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Vendors{% endblock %}
+
+{% block content %}
+
+<section id="services-section" class="hidden">
+    <!-- Services -->
+    <div id="service-list" class="mt-3">
+        <h3>Vendors</h3>
+        <div class="tables-productsize">
+            <table class="table" id="displayprodservices">
+                <thead class="thead-static table-light">
+                    <tr>
+                        <th scope="col" style="width: 4%;" hidden>ID</th>
+                        <th scope="col" style="width: 5%;">Vendor Name</th>
+                        <th scope="col" style="width: 20%;">Web Site</th>
+                        <th scope="col" style="width: .1%;" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vendor in vendors %}
+                        <tr>
+                            <td scope="col" style="width: 4%;" hidden>{{ vendor.vendor_id }}</td>
+                            <td scope="col" style="width: 5%;">{{ vendor.vendor_name }}</td>
+                            <td scope="col" style="width: 20%;"><a href="{{ vendor.vendor_web_site }}" target="_blank">{{ vendor.vendor_web_site }}</a></td>
+                            <td scope="col" style="width: .1%;" class="text-center">Actions</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Pagination START -->
+            <div class="pagination">
+                <span class="step-links">
+                    {% if vendors.has_previous %}
+                        <a href="?page=1">&laquo; first</a>
+                        <a href="?page={{ vendors.previous_page_number }}">previous</a>
+                    {% endif %}
+            
+                    <span class="current">
+                        Page {{ vendors.number }} of {{ vendors.paginator.num_pages }}.
+                    </span>
+            
+                    {% if vendors.has_next %}
+                        <a href="?page={{ vendors.next_page_number }}">next</a>
+                        <a href="?page={{ vendors.paginator.num_pages }}">last &raquo;</a>
+                    {% endif %}
+                </span>
+            </div>
+            <!-- Pagination END -->
+             
+        </div>
+    </div> 
+</section>
+
+{% endblock %}
