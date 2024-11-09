@@ -25,9 +25,6 @@ from spiders.gamezilla_spider import GamezillaSpider
 #from spiders.north_of_exile_games_spider import NorthOfExileGamesSpider # !!!!!!!! A fermer définitivement !!!!!!!!
 #from spiders.cartes_leo_spider import CartesLeoSpider # Ne souhaite pas être sur MTG Crawler "Qu'il mange un cris de char de marde!" - 2024/07/05 (S'il souhait revenir il va devoir $$$$)
 
-from spiders.scryfall_spider import ScryfallCardsSpider
-from spiders.scryfall_spider import ScryfallSetsSpider
-
 
 logging.getLogger('scrapy').setLevel(logging.DEBUG)
 logging.getLogger('scrapy').propagate = False
@@ -41,18 +38,15 @@ settings = get_project_settings()
 process = CrawlerProcess(settings)
 
 all_spiders = [
-    ThreeDragonsSpider, SilverGoblinSpider,
-    MultizoneSpider, LaCrypteSpider,
-    TheMythicStoreSpider, RedDragonSpider,
+    LaCrypteSpider, ThreeDragonsSpider,
+    SilverGoblinSpider, RedDragonSpider,
     HouseOfTheCardsSpider, LeCoinDuJeuSpider,
     LeChevalierSpider, KingdomOfTheTitansSpider,
-    EtbSpider, CardCasterSpider,
     AbyssGameStoreSpider, VortexGamesSpider,
+    EtbSpider, CardCasterSpider,
+     MultizoneSpider, TheMythicStoreSpider,
 ]
 
-#all_spiders = [
-#    ScryfallCardsSpider, ScryfallSetsSpider
-#]
 
 batch_size = 2
 

@@ -11,9 +11,21 @@ from mysql.connector import Error, InterfaceError
 class CrawlMtgPipeline(object):
 
     def __init__(self):
-        self.connect()
+        self.items_to_update = []
+        self.items_to_add = []
+        self.items_is_update = 0
+        self.items_is_add = 0
+        self.num_bulk = 1000
+
+        self.conn = None
+        self.cur = None
+
+        self.current_page = 1
+        #self.connect()
         self.prepare_statements()
 
+    def open_spider(self, spider):
+        self.connect()
 
     def connect(self):
         try:
@@ -26,25 +38,17 @@ class CrawlMtgPipeline(object):
 
             self.cur = self.conn.cursor(buffered=True)
 
-            self.items_to_update = []
-            self.items_to_add = []
-            self.items_is_update = 0
-            self.items_is_add = 0
-            self.num_bulk = 500
-
             self.email_for_send_alert = []
         except Exception as e:
             print(f"Error connecting to MySQL: {e}", flush=True)
+            self.conn = None
 
 
     def reconnect(self):
         try:
             self.conn.ping(reconnect=True, attempts=3, delay=5)
-        except InterfaceError as e:
-            print(f"Reconnecting to MySQL: {e}", flush=True)
-            self.connect()
-        except Error as e:
-            print(f"Error pinging MySQL: {e}", flush=True)
+        except mysql.connector.Error as err:
+            print(f"Erreur lors de la reconnexion: {err}", flush=True)
             self.connect()
 
 
@@ -58,13 +62,27 @@ class CrawlMtgPipeline(object):
 
 
     def process_item(self, item, spider):
-        try:
+        result = False
+
+        if self.conn and self.conn.is_connected():
+            try:
+                self.cur.execute(self.select_query, (item['second_id'],))
+                result = self.cur.fetchone()
+            except Exception as e:
+                spider.logger.error(f"Error processing item: {e}")
+                return item
+        else:
+            spider.logger.error("Connexion à la base de données non établie.")
             self.reconnect()
-            self.cur.execute(self.select_query, (item['second_id'],))
-            result = self.cur.fetchone()
-        except Exception as e:
-            spider.logger.error(f"Error processing item: {e}", flush=True)
-            return item
+            try:
+                self.cur.execute(self.select_query, (item['second_id'],))
+                result = self.cur.fetchone()
+            except Exception as e:
+                spider.logger.error(f"Error processing item: {e}")
+                return item
+
+        if self.current_page != item['current_page']:
+            self.current_page = item['current_page']
 
         if result:
             actual_condition = result[1]
@@ -117,14 +135,16 @@ class CrawlMtgPipeline(object):
                     card_id
                 ))
 
-            if self.items_is_update == 5000:
+            if self.items_is_update == 20000:
                 spider.crawler.engine.close_spider(spider, 'Max updates reached')
 
             self.conn.commit()
             self.items_to_update.clear()
-            print("-"*50, flush=True)
-            print(f"UPDATE : GOOD - {self.items_is_update} - {vendor}", flush=True)
-            print("-"*50, flush=True)
+
+            if self.items_is_update == 5000 or self.items_is_update == 10000 or self.items_is_update == 15000 or self.items_is_update >= 20000:
+                print("-"*50, flush=True)
+                print(f"UPDATE : GOOD - {self.items_is_update} - {vendor}", flush=True)
+                print("-"*50, flush=True)
 
         except mysql.connector.Error as e:
             self.conn.rollback()
@@ -177,7 +197,7 @@ class CrawlMtgPipeline(object):
                 ))
 
 
-            if self.items_is_add == 6000:
+            if self.items_is_add == 30000:
                 spider.crawler.engine.close_spider(spider, 'Max add reached')
 
             self.conn.commit()
@@ -203,9 +223,10 @@ class CrawlMtgPipeline(object):
         self.cur.close()
         self.conn.close()
 
-        print("*"*100)
-        print("Work done !!")
-        print("*"*100)
+        print("*"*100, flush=True)
+        print(f"Last page : {self.current_page}", flush=True)
+        print("Work done !!", flush=True)
+        print("*"*100, flush=True)
 
 
 class CrawlScryfallCardPipeline(object):

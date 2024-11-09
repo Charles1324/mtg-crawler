@@ -18,7 +18,9 @@ class ScryfallCardsSpider(scrapy.Spider):
     page = 1
 
     url = "api.scryfall.com"
-    start_urls = ["https://api.scryfall.com/cards/search?q=set:pblb&unique=prints&page=1"] # Changer l'abrv du set ici
+
+    set = "tfdn"
+    start_urls = [f"https://api.scryfall.com/cards/search?q=set:{set}&unique=prints"] # Changer l'abrv du set ici
 
     custom_settings = {
         'ITEM_PIPELINES': {
@@ -38,6 +40,13 @@ class ScryfallCardsSpider(scrapy.Spider):
 
             if not CardsInfosItem.django_model.objects.filter(card_info_name=card_name, scryfall_id=sf_id, card_info_collectors_number=collect_number).exists() and layout_models != "art_series" and layout_models != "vanguard":
                 yield create_card_model(card, layout_models)
+
+        self.page += 1
+
+        if len(cards) > 0:
+            url = f"{self.start_urls[0]}&page={self.page}"
+            yield scrapy.Request(url=url, callback=self.parse)
+
 
 
 class ScryfallSetsSpider(scrapy.Spider):

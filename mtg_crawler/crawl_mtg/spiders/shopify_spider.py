@@ -48,6 +48,7 @@ class ShopifySpider(scrapy.Spider):
                     "card_fk" : card_info,
                     "card_langue_fk" : language,
                     "card_vendor_fk" : vendor_fk,
+                    "current_page" : self.page,
                 }
         except Exception as ex:
             self.logger.error(f"Error creating card item: {ex}, {variant['title']}")
