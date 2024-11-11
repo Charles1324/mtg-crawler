@@ -6,6 +6,7 @@ import django
 import sys
 sys.path.append("/home/SpiderKing1324/mtg-crawler/mtg_crawler")
 os.environ["DJANGO_SETTINGS_MODULE"] = "mtg_crawler.settings"
+django.setup()
 
 django.setup()
 from crawl_mtg.items import CardsInfosItem, CardsSetsItem
@@ -19,7 +20,7 @@ class ScryfallCardsSpider(scrapy.Spider):
 
     url = "api.scryfall.com"
 
-    set = "tfdn"
+    set = "fdn"
     start_urls = [f"https://api.scryfall.com/cards/search?q=set:{set}&unique=prints"] # Changer l'abrv du set ici
 
     custom_settings = {

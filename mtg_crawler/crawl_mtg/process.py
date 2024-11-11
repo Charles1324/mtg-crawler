@@ -20,8 +20,10 @@ from spiders.red_dragon_spider import RedDragonSpider
 from spiders.the_mythic_store_spider import TheMythicStoreSpider
 from spiders.three_dragons_spider import ThreeDragonsSpider
 from spiders.vortex_games_spider import VortexGamesSpider
-from spiders.boutique_awesome_spider import BoutiqueAwesomeSpider
-from spiders.gamezilla_spider import GamezillaSpider
+
+# from spiders.boutique_awesome_spider import BoutiqueAwesomeSpider
+# from spiders.gamezilla_spider import GamezillaSpider
+
 #from spiders.north_of_exile_games_spider import NorthOfExileGamesSpider # !!!!!!!! A fermer définitivement !!!!!!!!
 #from spiders.cartes_leo_spider import CartesLeoSpider # Ne souhaite pas être sur MTG Crawler "Qu'il mange un cris de char de marde!" - 2024/07/05 (S'il souhait revenir il va devoir $$$$)
 
@@ -38,17 +40,17 @@ settings = get_project_settings()
 process = CrawlerProcess(settings)
 
 all_spiders = [
-    LaCrypteSpider, ThreeDragonsSpider,
     SilverGoblinSpider, RedDragonSpider,
     HouseOfTheCardsSpider, LeCoinDuJeuSpider,
     LeChevalierSpider, KingdomOfTheTitansSpider,
     AbyssGameStoreSpider, VortexGamesSpider,
     EtbSpider, CardCasterSpider,
-     MultizoneSpider, TheMythicStoreSpider,
+    MultizoneSpider, TheMythicStoreSpider,
+    LaCrypteSpider, ThreeDragonsSpider,
 ]
 
 
-batch_size = 2
+batch_size = 1
 
 @defer.inlineCallbacks
 def run_batches():
