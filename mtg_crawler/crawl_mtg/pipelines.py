@@ -39,17 +39,11 @@ class CrawlMtgPipeline(object):
 
     def connect(self):
         try:
-            # self.conn = mysql.connector.connect(
-            #     host = "SpiderKing1324.mysql.pythonanywhere-services.com",
-            #     user = "SpiderKing1324",
-            #     password = "3sGm47Ssa_q@3_X0",
-            #     database = "SpiderKing1324$mtg_crawler"
-            # )
             self.conn = mysql.connector.connect(
-                host = "localhost",
-                user = "root",
-                password = "",
-                database = "mtg_crawler"
+                host = "SpiderKing1324.mysql.pythonanywhere-services.com",
+                user = "SpiderKing1324",
+                password = "3sGm47Ssa_q@3_X0",
+                database = "SpiderKing1324$mtg_crawler"
             )
 
             self.cur = self.conn.cursor(buffered=True)
@@ -68,12 +62,6 @@ class CrawlMtgPipeline(object):
 
 
     def prepare_statements(self):
-        # Preparing the SELECT statement
-        # self.select_query = """
-        #     SELECT card_id, card_condition_fk, card_price, card_available
-        #     FROM cards
-        #     WHERE second_id = %s
-        # """
         self.select_query = "SELECT * FROM vendor_cards WHERE vendor_fk = %s AND vendor_card_id = %s"
 
 
@@ -103,11 +91,6 @@ class CrawlMtgPipeline(object):
             self.current_page = item['current_page']
 
         if result:
-            # actual_condition = result[1]
-            # actual_price = result[2]
-            # actual_available = result[3]
-
-            # if item["card_price"] != actual_price or item["card_available"] != actual_available or item["card_condition_fk"].condition_id != actual_condition:
             self.items_to_update.append([item, result])
 
             if len(self.items_to_update) >= self.NUM_BULK:
@@ -234,17 +217,11 @@ class CrawlScryfallCardPipeline(object):
 
     def connect(self):
         try:
-            # self.conn = mysql.connector.connect(
-            #     host = "SpiderKing1324.mysql.pythonanywhere-services.com",
-            #     user = "SpiderKing1324",
-            #     password = "3sGm47Ssa_q@3_X0",
-            #     database = "SpiderKing1324$mtg_crawler"
-            # )
             self.conn = mysql.connector.connect(
-                host = "localhost",
-                user = "root",
-                password = "",
-                database = "mtg_crawler"
+                host = "SpiderKing1324.mysql.pythonanywhere-services.com",
+                user = "SpiderKing1324",
+                password = "3sGm47Ssa_q@3_X0",
+                database = "SpiderKing1324$mtg_crawler"
             )
 
             self.cur = self.conn.cursor(buffered=True)
@@ -372,17 +349,11 @@ class CrawlScryfallSetPipeline(object):
 
     def connect(self):
         try:
-            # self.conn = mysql.connector.connect(
-            #     host = "SpiderKing1324.mysql.pythonanywhere-services.com",
-            #     user = "SpiderKing1324",
-            #     password = "3sGm47Ssa_q@3_X0",
-            #     database = "SpiderKing1324$mtg_crawler"
-            # )
             self.conn = mysql.connector.connect(
-                host = "localhost",
-                user = "root",
-                password = "",
-                database = "mtg_crawler"
+                host = "SpiderKing1324.mysql.pythonanywhere-services.com",
+                user = "SpiderKing1324",
+                password = "3sGm47Ssa_q@3_X0",
+                database = "SpiderKing1324$mtg_crawler"
             )
 
             self.cur = self.conn.cursor(buffered=True)
