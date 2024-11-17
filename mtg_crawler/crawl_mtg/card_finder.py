@@ -73,7 +73,7 @@ def extract_card_name_and_set(card):
         ).first()
         return card_fk, card_serialized, card_promo, card_prerelease_promo
     except Exception as ex:
-        return None
+        return None,  None, None, None
 
 
 card_test = {

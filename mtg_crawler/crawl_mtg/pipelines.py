@@ -5,11 +5,9 @@
 
 
 # useful for handling different item types with a single interface
-import sys
 import mysql.connector
 from mysql.connector import Error, InterfaceError
 
-import subprocess
 
 class CrawlMtgPipeline(object):
 
@@ -19,14 +17,12 @@ class CrawlMtgPipeline(object):
         self.items_is_update = 0
         self.items_is_add = 0
 
-        self.NUM_BULK = 5000
+        self.NUM_BULK = 1000
         self.MAX_UPDATE = 250
         self.MAX_ADD = 250
 
         self.conn = None
         self.cur = None
-
-        self.current_page = 1
 
         self.vendor_fk = ""
 
@@ -60,9 +56,33 @@ class CrawlMtgPipeline(object):
             print(f"Erreur lors de la reconnexion: {err}", flush=True)
             self.connect()
 
+    def disconnect(self):
+        self.cur.close()
+        self.conn.close()
+
 
     def prepare_statements(self):
         self.select_query = "SELECT * FROM vendor_cards WHERE vendor_fk = %s AND vendor_card_id = %s"
+
+
+    def ensure_connection(self, spider):
+        try:
+            if not self.conn.is_connected():
+                spider.logger.warning("Reconnecting to MySQL...")
+                self.connect()
+        except Exception as e:
+            spider.logger.error(f"Error ensuring connection: {e}")
+            self.connect_to_db()
+
+
+    def recreate_cursor(self, spider):
+        try:
+            if self.cur:
+                self.cur.close()
+            self.cur = self.conn.cursor(buffered=True)
+        except Exception as e:
+            spider.logger.error(f"Failed to recreate cursor: {e}")
+            raise
 
 
     def process_item(self, item, spider):
@@ -70,25 +90,15 @@ class CrawlMtgPipeline(object):
 
         self.vendor_fk = item['vendor_fk']
 
-        if self.conn and self.conn.is_connected():
-            try:
-                self.cur.execute(self.select_query, (item['vendor_fk'], item["vendor_card_id"]))
-                result = self.cur.fetchone()
-            except Exception as e:
-                spider.logger.error(f"Error processing item: {e}")
-                return item
-        else:
-            spider.logger.error("Connexion à la base de données non établie.")
-            self.reconnect()
-            try:
-                self.cur.execute(self.select_query, (item['vendor_fk'], item["vendor_card_id"]))
-                result = self.cur.fetchone()
-            except Exception as e:
-                spider.logger.error(f"Error processing item: {e}")
-                return item
-
-        if self.current_page != item['current_page']:
-            self.current_page = item['current_page']
+        try:
+            self.ensure_connection(spider)
+            self.recreate_cursor(spider)
+            self.cur.execute(self.select_query, (item['vendor_fk'], item["vendor_card_id"]))
+            result = self.cur.fetchone()
+        except Exception as e:
+            spider.logger.error(f"Cursor state: {self.cur}")
+            spider.logger.error(f"(1 process_item(self, item, spider) - pipeline.py) Error processing item: {e}")
+            return item
 
         if result:
             self.items_to_update.append([item, result])
@@ -133,6 +143,7 @@ class CrawlMtgPipeline(object):
 
             self.conn.commit()
             self.items_to_update.clear()
+            self.disconnect()
 
             if self.items_is_update == 5000 or self.items_is_update == 10000 or self.items_is_update == 15000 or self.items_is_update >= 20000:
                 print("-"*50, flush=True)
@@ -142,7 +153,7 @@ class CrawlMtgPipeline(object):
         except mysql.connector.Error as e:
             self.conn.rollback()
             print("*"*100, flush=True)
-            print(f"Error during bulk update: {e}", flush=True)
+            print(f"(bulk_update(self, spider) - pipeline.py) Error during bulk update: {e}", flush=True)
             print("*"*100, flush=True)
 
 
@@ -172,6 +183,8 @@ class CrawlMtgPipeline(object):
 
             self.conn.commit()
             self.items_to_add.clear()
+            self.disconnect()
+
             print("-"*50, flush=True)
             print(f"ADD : GOOD - {self.items_is_add}", flush=True)
             print("-"*50, flush=True)
@@ -179,7 +192,7 @@ class CrawlMtgPipeline(object):
         except mysql.connector.Error as e:
             self.conn.rollback()
             print("*"*100, flush=True)
-            print(f"Error during bulk add: {e}", flush=True)
+            print(f"(bulk_add(self, spider) - pipeline.py) Error during bulk add: {e}", flush=True)
             print("*"*100, flush=True)
 
 
@@ -197,16 +210,6 @@ class CrawlMtgPipeline(object):
         print("*"*100, flush=True)
         print("Work done !!", flush=True)
         print("*"*100, flush=True)
-
-        print("***************!!!!!!!!!!! VENDOR FK")
-        print(self.vendor_fk)
-        print("***************!!!!!!!!!!! VENDOR FK")
-        if self.vendor_fk:
-            try:
-                print(f"Lancement du script process_data pour le vendor_fk : {self.vendor_fk}", flush=True)
-                subprocess.Popen([sys.executable, "crawl_mtg/process_data.py", "process_data", str(self.vendor_fk)])
-            except Exception as e:
-                print(f"Erreur lors de l'exécution du script process_data: {e}", flush=True)
 
 
 class CrawlScryfallCardPipeline(object):
@@ -230,16 +233,16 @@ class CrawlScryfallCardPipeline(object):
             self.items_is_add = 0
             self.NUM_BULK = 500
         except Exception as e:
-            print(f"Error connecting to MySQL: {e}")
+            print(f"(connect(self) - pipeline.py) Error connecting to MySQL: {e}")
 
     def reconnect(self):
         try:
             self.conn.ping(reconnect=True, attempts=3, delay=5)
         except InterfaceError as e:
-            print(f"Reconnecting to MySQL: {e}")
+            print(f"(reconnect(self) - pipeline.py) Reconnecting to MySQL: {e}")
             self.connect()
         except Error as e:
-            print(f"Error pinging MySQL: {e}")
+            print(f"(reconnect(self) - pipeline.py) Error pinging MySQL: {e}")
             self.connect()
 
     def prepare_statements(self):
@@ -262,7 +265,7 @@ class CrawlScryfallCardPipeline(object):
             ))
             result = self.cur.fetchone()
         except Exception as e:
-            spider.logger.error(f"Error processing item: {e}")
+            spider.logger.error(f"(process_item(self, item, spider) - pipeline.py) Error processing item: {e}")
             return item
 
         if not result:
@@ -325,7 +328,7 @@ class CrawlScryfallCardPipeline(object):
         except mysql.connector.Error as e:
             self.conn.rollback()
             print("*"*100)
-            print(f"Error during bulk add: {e}")
+            print(f"(bulk_add(self, spider) - pipeline.py) Error during bulk add: {e}")
             print("*"*100)
 
     def close_spider(self, spider):

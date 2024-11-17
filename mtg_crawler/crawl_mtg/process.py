@@ -40,17 +40,17 @@ settings = get_project_settings()
 process = CrawlerProcess(settings)
 
 all_spiders = [
-    SilverGoblinSpider, RedDragonSpider,
-    HouseOfTheCardsSpider, LeCoinDuJeuSpider,
+    RedDragonSpider, LeCoinDuJeuSpider,
     LeChevalierSpider, KingdomOfTheTitansSpider,
     AbyssGameStoreSpider, VortexGamesSpider,
     EtbSpider, CardCasterSpider,
     MultizoneSpider, TheMythicStoreSpider,
+    SilverGoblinSpider, HouseOfTheCardsSpider,
     LaCrypteSpider, ThreeDragonsSpider,
 ]
 
 
-batch_size = 1
+batch_size = 4
 
 @defer.inlineCallbacks
 def run_batches():
