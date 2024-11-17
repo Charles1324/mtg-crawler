@@ -198,16 +198,6 @@ class CrawlMtgPipeline(object):
         print("Work done !!", flush=True)
         print("*"*100, flush=True)
 
-        print("***************!!!!!!!!!!! VENDOR FK")
-        print(self.vendor_fk)
-        print("***************!!!!!!!!!!! VENDOR FK")
-        if self.vendor_fk:
-            try:
-                print(f"Lancement du script process_data pour le vendor_fk : {self.vendor_fk}", flush=True)
-                subprocess.Popen([sys.executable, "crawl_mtg/process_data.py", "process_data", str(self.vendor_fk)])
-            except Exception as e:
-                print(f"Erreur lors de l'exécution du script process_data: {e}", flush=True)
-
 
 class CrawlScryfallCardPipeline(object):
 

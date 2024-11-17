@@ -42,6 +42,43 @@ card_test = {
 }
 
 
+
+def connection():
+    try:
+        conn = mysql.connector.connect(
+                        host = "localhost",
+                        user = "root",
+                        password = "",
+                        database = "mtg_crawler"
+                    )
+
+        return conn.cursor(buffered=True), conn
+    except mysql.connector.Error as e:
+        print(f"Error connecting to MySQL: {e}", flush=True)
+
+    return None, None
+
+
+def disconnect(cur, conn):
+    if cur:
+        cur.close()
+    if conn:
+        conn.close()
+
+
+def fetch_single_result(query, params):
+    cur, conn = connection()
+    if not cur or not conn:
+        return None
+    try:
+        cur.execute(query, params)
+        return cur.fetchone()
+    except mysql.connector.Error as err:
+        print(f"Database error: {err}")
+    finally:
+        disconnect(cur, conn)
+
+
 def card_condition(card_title):
     is_foil = "Foil" in card_title
     condition = card_title.replace("-", " ").strip()
@@ -66,13 +103,8 @@ def card_condition(card_title):
         return None, None, None
 
     select_language_query = """SELECT * FROM language WHERE language_abbreviation = %s"""
-
-    try:
-        cur.execute(select_language_query, (language_map[language_key],))
-        card_language = cur.fetchone()
-    except mysql.connector.Error as err:
-        print(f"Erreur lors de la récupération du langage: {err}")
-        disconnect(cur, conn)
+    card_language = fetch_single_result(select_language_query, (language_map[language_key],))
+    if not card_language:
         return None, None, None
 
     # Nettoyer la condition en supprimant la langue
@@ -100,19 +132,7 @@ def card_condition(card_title):
 
     select_condition_query = "SELECT * FROM cards_conditions WHERE `condition` = %s"
 
-    try:
-        cur.execute(select_condition_query, (condition,))
-        card_condition = cur.fetchone()
-        if not card_condition:
-            print(f"Aucune condition trouvée pour {condition}")
-            disconnect(cur, conn)
-            return None, None, card_language
-    except mysql.connector.Error as err:
-        print(f"Erreur lors de l'exécution de la requête SQL pour la condition: {err}")
-        disconnect(cur, conn)
-        return None, None, card_language
-
-    disconnect(cur, conn)
+    card_condition = fetch_single_result(select_condition_query, (condition,))
 
     return is_foil, card_condition, card_language
 
@@ -124,14 +144,17 @@ def create_card_item(vendor_fk, card_item):
 
         vendor_select_query = "SELECT * FROM vendors WHERE vendor_id = %s"
 
-        cur.execute(vendor_select_query, (vendor_fk,))
-
-        vendor = cur.fetchone()
+        vendor = fetch_single_result(vendor_select_query, (vendor_fk,))
 
         vendor_fk = vendor[0]
+        vendor_link = vendor[2]
+
+        if not vendor:
+            print("Vendor not found.")
+            return
 
         is_foil, card_condition_item, card_language_item = card_condition(card_item["variant"]["title"])
-        second_id = f"{card_item["card_info"][0]}-{vendor_fk}-{card_language_item[0]}-{1 if is_foil else 0}-{1 if card_item["card_serialized"] else 0}-{1 if card_item["card_textured"] else 0}-{1 if card_item["card_promo"] else 0}-{1 if card_item["card_prerelease_promo"] else 0}"
+        second_id = f"{card_item['card_info'][0]}-{vendor_fk}-{card_language_item[0]}-{1 if is_foil else 0}-{1 if card_item['card_serialized'] else 0}-{1 if card_item['card_textured'] else 0}-{1 if card_item['card_promo'] else 0}-{1 if card_item['card_prerelease_promo'] else 0}"
 
         disconnect(cur, conn)
 
@@ -142,7 +165,7 @@ def create_card_item(vendor_fk, card_item):
                 "card_textured" : card_item["card_textured"],
                 "card_promo" : card_item["card_promo"],
                 "card_prerelease_promo" : card_item["card_prerelease_promo"],
-                "card_vendor_link" : vendor[2] + "products/" + card_item["card_handle"] + "?variant=" + str(card_item["variant"]["id"]),
+                "card_vendor_link" : vendor_link + "products/" + card_item["card_handle"] + "?variant=" + str(card_item["variant"]["id"]),
                 "card_available" : card_item["available"],
                 "card_price" : float(card_item["variant"]["price"]),
                 "card_condition_fk" : card_condition_item[0],
@@ -152,134 +175,92 @@ def create_card_item(vendor_fk, card_item):
             }
     except Exception as ex:
         print(f"Error creating card item: {ex}, {card_item["variant"]}")
-        disconnect(cur, conn)
-        return
+        return None
 
 
-def connection():
-    try:
-        conn = mysql.connector.connect(
-                        host = "localhost",
-                        user = "root",
-                        password = "",
-                        database = "mtg_crawler"
-                    )
-
-        cur = conn.cursor(buffered=True)
-
-        return cur, conn
-    except Exception as e:
-        print(f"Error connecting to MySQL: {e}", flush=True)
-
-    return None, None
-
-
-
-def disconnect(cur, conn):
-    cur.close()
-    conn.close()
-
-
-
-def process_data(vendor_fk):
+def process_data():
     card_treated = 0
 
     cards_to_add = []
 
     cur, conn = connection()
+    if not cur or not conn:
+        print("Unable to connect to database.")
+        return
+    
 
-    if cur != None and conn != None:
+    select_query = "SELECT vendor_id FROM vendors"
+    cur.execute(select_query)
+    all_vendor_fk = [result[0] for result in cur.fetchall()]
+    disconnect(cur, conn)
+
+
+    for vendor_fk in all_vendor_fk:
+        cur, conn = connection()
+        if not cur or not conn:
+            print("Unable to connect to database.")
+            continue
+        
 
         select_query = "SELECT card_info FROM vendor_cards WHERE vendor_fk = %s"
-
         cur.execute(select_query, (vendor_fk,))
-
-        results = cur.fetchall()
-
-        all_data_cards = []
-        for result in results:
-            all_data_cards.append(json.loads(result[0]))
-
+        all_data_cards = [json.loads(result[0]) for result in cur.fetchall()]
         disconnect(cur, conn)
-    else:
-        print("connection à la bd impossible !")
 
-    for card in all_data_cards:
+        for card in all_data_cards:
 
-        card_info, card_serialized, card_promo, card_prerelease_promo = extract_card_name_and_set(card)
+            card_info, card_serialized, card_promo, card_prerelease_promo = extract_card_name_and_set(card)
+            if not card_info:
+                continue
 
-        if card_info:
             card_handle = card["handle"]
-
-            card_textured = False
-
-            if "Textured" in card["title"]:
-                card_textured = True
-
+            card_textured = "Textured" in card["title"]
             variants = card["variants"]
 
-            none_foil_variant = find_variant(variants, foil=False)
-            foil_variant = find_variant(variants, foil=True)
+            for foil in [False, True]:
+                # Chercher la variante en stock pour le type actuel (foil ou non-foil)
+                variant = find_variant(variants, foil)
+                
+                # Si aucune carte en stock n'est trouvée, chercher la première carte de ce type
+                if not variant:
+                    variant = find_variant(variants, foil, first=True)
+                    # Marquer la carte comme non disponible si on a pris la première carte
+                    if variant:
+                        variant["available"] = False
+                
+                # Si une variante est trouvée, on l'ajoute à la liste
+                if variant:
+                    cards_to_add.append(create_card_item(vendor_fk, {
+                        "card_info": card_info, 
+                        "card_serialized": card_serialized,
+                        "card_textured": card_textured, 
+                        "card_promo": card_promo,
+                        "card_prerelease_promo": card_prerelease_promo, 
+                        "card_handle": card_handle,
+                        "variant": variant, 
+                        "available": variant["available"]
+                    }))
 
-            for_create_card_item = {
-                "card_info" : card_info,
-                "card_serialized" : card_serialized,
-                "card_textured" : card_textured,
-                "card_promo" : card_promo,
-                "card_prerelease_promo" : card_prerelease_promo,
-                "card_handle" : card_handle,
-                "variant" : None,
-                "available" : True
-            }
+                # Envoyer un lot de cartes une fois la limite BULK_MAX atteinte
+                if len(cards_to_add) >= BULK_MAX:
+                    data_pipeline(cards_to_add)
+                    card_treated += len(cards_to_add)
+                    show_log_progress(card_treated)
+                    cards_to_add = []
 
-
-            # NONE FOIL CARD
-            if none_foil_variant:
-                for_create_card_item["variant"] = none_foil_variant
-                cards_to_add.append(create_card_item(vendor_fk, for_create_card_item))
-
-            elif variants:
-                first_variant = variants[0]
-                if "Foil" not in first_variant["title"]:
-                    for_create_card_item["variant"] = first_variant
-                    for_create_card_item["available"] = False
-                    cards_to_add.append(create_card_item(vendor_fk, for_create_card_item))
-
-
-            # FOIL CARD
-            if foil_variant:
-                for_create_card_item["variant"] = foil_variant
-                cards_to_add.append(create_card_item(vendor_fk, for_create_card_item))
-
-            elif variants:
-                first_foil_variant = find_variant(variants, foil=True, first=True)
-                if first_foil_variant:
-                    for_create_card_item["variant"] = first_foil_variant
-                    for_create_card_item["available"] = False
-                    cards_to_add.append(create_card_item(vendor_fk, for_create_card_item))
-
-
-            if len(cards_to_add) >= BULK_MAX:
-                data_pipeline(cards_to_add)
-                card_treated = card_treated + len(cards_to_add)
-                print(card_treated)
-                cards_to_add = []
-
+            # Envoyer les cartes restantes si elles n'ont pas encore été traitées
     if cards_to_add:
         data_pipeline(cards_to_add)
-        card_treated = card_treated + len(cards_to_add)
-        print("FIN")
-        print(card_treated)
-        print("FIN")
-        cards_to_add = []
+        card_treated += len(cards_to_add)
+        show_log_progress(card_treated)
 
 
 def find_variant(variants, foil, first=False):
-        for variant in variants:
-            if (foil and "Foil" in variant["title"]) or (not foil and "Foil" not in variant["title"]) and variant["price"] != "0":
-                if first or variant["available"]:
-                    return variant
-        return
+    for variant in variants:
+        if (foil and "Foil" in variant["title"]) or (not foil and "Foil" not in variant["title"]) and variant["price"] != "0":
+            if first or variant["available"]:
+                return variant
+    return
 
 
 def extract_card_name_and_set(card):
@@ -324,34 +305,24 @@ def extract_card_name_and_set(card):
             collector_number = collector_number.replace("0", "").strip()
 
 
-    try:
-        cur, conn = connection()
+    query = """
+        SELECT *
+        FROM cards_infos
+        WHERE card_info_name = %s
+        AND card_info_collectors_number = %s
+        LIMIT 1;
+        """
+    card_fk = fetch_single_result(query, (card_name, collector_number,))
 
-        query = """
-            SELECT *
-            FROM cards_infos
-            WHERE card_info_name = %s
-            AND card_info_collectors_number = %s
-            LIMIT 1;
-            """
-        
-        cur.execute(query, (card_name, collector_number,))
-
-        card_fk = cur.fetchone()
-
-        disconnect(cur, conn)
-        return card_fk, card_serialized, card_promo, card_prerelease_promo
-    except Exception as ex:
-        disconnect(cur, conn)
+    if not card_fk:
         return None, None, None, None
+    else:
+        return card_fk, card_serialized, card_promo, card_prerelease_promo
+    
 
+def show_log_progress(num):
+    print("-----------------------------------")
+    print(num)
+    print("-----------------------------------")
 
-
-if __name__ == "__main__":
-    # Capture des arguments de la ligne de commande
-    if len(sys.argv) > 1:
-        function_name = sys.argv[1]
-        vendor_fk = sys.argv[2] if len(sys.argv) > 2 else None
-
-        if function_name == "process_data" and vendor_fk:
-            process_data(vendor_fk)
+process_data()
